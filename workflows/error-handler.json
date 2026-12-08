@@ -9,7 +9,6 @@
         -2480,
         -1088
       ],
-      "id": "f68fd2f1-302f-4614-b920-45b594bc3aea",
       "name": "Error Trigger"
     },
     {
@@ -22,12 +21,11 @@
         -2128,
         -1088
       ],
-      "id": "8afd6eba-cbdb-4dfb-9e6f-aff33f39315b",
       "name": "Prepare Error Details"
     },
     {
       "parameters": {
-        "chatId": "246671918",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
         "text": "={{ \n'🚨 WORKFLOW ERROR ALERT\\n\\n' +\n'Workflow: ' + $json.workflow_name + '\\n' +\n'Workflow ID: ' + $json.workflow_id + '\\n\\n' +\n'Error Type: ' + $json.error_type + '\\n' +\n'Severity: ' + $json.severity + '\\n\\n' +\n'Last Node: ' + $json.last_node + '\\n\\n' +\n'Error Message: ' + $json.error_message + '\\n\\n' +\n'Action Required: ' + $json.action_required + '\\n\\n' +\n'Time: ' + $json.error_timestamp + '\\n\\n' +\n'Execution ID: ' + $json.execution_id + '\\n' +\n'Execution URL: ' + $json.execution_url\n}}",
         "additionalFields": {
           "appendAttribution": false
@@ -39,22 +37,14 @@
         -1648,
         -1056
       ],
-      "id": "0f34581e-aebd-4b48-a7cb-4784bfc5f535",
-      "name": "Telegram Error Alert",
-      "webhookId": "00b06401-4f59-466c-b393-6b8cda81c078",
-      "credentials": {
-        "telegramApi": {
-          "id": "sOhIWZgiWtH3J2Dj",
-          "name": "Telegram account"
-        }
-      }
+      "name": "Telegram Error Alert"
     },
     {
       "parameters": {
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4",
+          "value": "YOUR_ERROR_LOG_SHEET_ID",
           "mode": "list"
         },
         "sheetName": {
@@ -83,7 +73,6 @@
           "matchingColumns": [],
           "schema": [
             {
-              "id": "error_id",
               "displayName": "error_id",
               "required": false,
               "defaultMatch": false,
@@ -93,7 +82,6 @@
               "removed": false
             },
             {
-              "id": "error_timestamp",
               "displayName": "error_timestamp",
               "required": false,
               "defaultMatch": false,
@@ -103,7 +91,6 @@
               "removed": false
             },
             {
-              "id": "workflow_name",
               "displayName": "workflow_name",
               "required": false,
               "defaultMatch": false,
@@ -113,7 +100,6 @@
               "removed": false
             },
             {
-              "id": "workflow_id",
               "displayName": "workflow_id",
               "required": false,
               "defaultMatch": false,
@@ -123,7 +109,6 @@
               "removed": false
             },
             {
-              "id": "error_type",
               "displayName": "error_type",
               "required": false,
               "defaultMatch": false,
@@ -133,7 +118,6 @@
               "removed": false
             },
             {
-              "id": "severity",
               "displayName": "severity",
               "required": false,
               "defaultMatch": false,
@@ -143,7 +127,6 @@
               "removed": false
             },
             {
-              "id": "error_message",
               "displayName": "error_message",
               "required": false,
               "defaultMatch": false,
@@ -153,7 +136,6 @@
               "removed": false
             },
             {
-              "id": "http_status_code",
               "displayName": "http_status_code",
               "required": false,
               "defaultMatch": false,
@@ -163,7 +145,6 @@
               "removed": false
             },
             {
-              "id": "last_node",
               "displayName": "last_node",
               "required": false,
               "defaultMatch": false,
@@ -173,7 +154,6 @@
               "removed": false
             },
             {
-              "id": "execution_id",
               "displayName": "execution_id",
               "required": false,
               "defaultMatch": false,
@@ -183,7 +163,6 @@
               "removed": false
             },
             {
-              "id": "execution_url",
               "displayName": "execution_url",
               "required": false,
               "defaultMatch": false,
@@ -193,7 +172,6 @@
               "removed": false
             },
             {
-              "id": "action_required",
               "displayName": "action_required",
               "required": false,
               "defaultMatch": false,
@@ -203,7 +181,6 @@
               "removed": false
             },
             {
-              "id": "review_status",
               "displayName": "review_status",
               "required": false,
               "defaultMatch": false,
@@ -213,7 +190,6 @@
               "removed": false
             },
             {
-              "id": "resolved_at",
               "displayName": "resolved_at",
               "required": false,
               "defaultMatch": false,
@@ -236,14 +212,7 @@
         -1920,
         -1216
       ],
-      "id": "19ad101e-a2cb-4a6a-8c09-24f6cc581932",
-      "name": "Google Sheets Error Log",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "uyqEcVpc2myXAFWi",
-          "name": "Google Sheets account"
-        }
-      }
+      "name": "Google Sheets Error Log"
     },
     {
       "parameters": {
@@ -256,7 +225,6 @@
           },
           "conditions": [
             {
-              "id": "a18022c1-ca70-448a-b4b1-921ddd05feb3",
               "leftValue": "={{ $json.severity }}",
               "rightValue": "Critical",
               "operator": {
@@ -275,7 +243,6 @@
         -1920,
         -1040
       ],
-      "id": "1c20fe38-0e8a-4366-8447-2c0ad3a49bd0",
       "name": "Critical or Warning?"
     },
     {
@@ -294,24 +261,19 @@
         -2464,
         -848
       ],
-      "id": "016e49fc-9f87-40aa-9cd9-13ff75dae585",
       "name": "Schedule Error"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4",
-          "mode": "list",
-          "cachedResultName": "Error Log",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4/edit?usp=drivesdk"
+          "value": "YOUR_ERROR_LOG_SHEET_ID",
+          "mode": "list"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "n8n error log",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4/edit#gid=0"
+          "mode": "list"
         },
         "filtersUI": {
           "values": []
@@ -324,15 +286,8 @@
         -2240,
         -848
       ],
-      "id": "6b555c0e-7f15-4620-9b24-cce77ccc3e97",
       "name": "Get Error Log",
-      "alwaysOutputData": true,
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "uyqEcVpc2myXAFWi",
-          "name": "Google Sheets account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -344,14 +299,13 @@
         -2016,
         -848
       ],
-      "id": "3ec43b9a-d551-4051-9e6b-f2e033a590b7",
       "name": "Generate Daily Summary"
     },
     {
       "parameters": {
-        "sendTo": "dr.alaamahdy@gmail.com",
+        "sendTo": "you@example.com",
         "subject": "={{ 'Daily System Error Report - ' + $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd') }}",
-        "message": "={{\n'<h2>Daily System Error Report</h2>' +\n\n'<p><b>Report Date:</b> ' +\n$now.setZone('Africa/Cairo').toFormat('dd MMMM yyyy') +\n'</p>' +\n\n'<p><b>Report Time:</b> ' +\n$now.setZone('Africa/Cairo').toFormat('hh:mm a') +\n'</p>' +\n\n'<hr>' +\n\n'<h3>Error Summary</h3>' +\n\n'<p><b>Total Errors:</b> ' + $json.total_errors + '</p>' +\n\n'<p><b>Critical Errors:</b> ' + $json.critical_count + '</p>' +\n\n'<p><b>Warning Errors:</b> ' + $json.warning_count + '</p>' +\n\n'<hr>' +\n\n'<h3>Errors by Type</h3>' +\n\n'<pre>' +\nObject.entries($json.error_types)\n.map(([type, count]) => type + ': ' + count)\n.join('\\n') +\n'</pre>' +\n\n'<hr>' +\n\n'<h3>Errors by Workflow</h3>' +\n\n'<pre>' +\nObject.entries($json.workflow_counts)\n.map(([name, count]) => name + ': ' + count)\n.join('\\n') +\n'</pre>' +\n\n'<hr>' +\n\n'<h3>Full Error Log</h3>' +\n\n'<p><a href=\"https://docs.google.com/spreadsheets/d/1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4/edit?gid=0#gid=0\">' +\n'Open Error Log Google Sheet' +\n'</a></p>' +\n\n'<hr>' +\n\n'<p><i>Automatically generated by Central Error Monitoring System.</i></p>'\n}}",
+        "message": "={{\n'<h2>Daily System Error Report</h2>' +\n\n'<p><b>Report Date:</b> ' +\n$now.setZone('Africa/Cairo').toFormat('dd MMMM yyyy') +\n'</p>' +\n\n'<p><b>Report Time:</b> ' +\n$now.setZone('Africa/Cairo').toFormat('hh:mm a') +\n'</p>' +\n\n'<hr>' +\n\n'<h3>Error Summary</h3>' +\n\n'<p><b>Total Errors:</b> ' + $json.total_errors + '</p>' +\n\n'<p><b>Critical Errors:</b> ' + $json.critical_count + '</p>' +\n\n'<p><b>Warning Errors:</b> ' + $json.warning_count + '</p>' +\n\n'<hr>' +\n\n'<h3>Errors by Type</h3>' +\n\n'<pre>' +\nObject.entries($json.error_types)\n.map(([type, count]) => type + ': ' + count)\n.join('\\n') +\n'</pre>' +\n\n'<hr>' +\n\n'<h3>Errors by Workflow</h3>' +\n\n'<pre>' +\nObject.entries($json.workflow_counts)\n.map(([name, count]) => name + ': ' + count)\n.join('\\n') +\n'</pre>' +\n\n'<hr>' +\n\n'<h3>Full Error Log</h3>' +\n\n'<p><a href=\"https://docs.google.com/spreadsheets/d/YOUR_ERROR_LOG_SHEET_ID/edit?gid=0#gid=0\">' +\n'Open Error Log Google Sheet' +\n'</a></p>' +\n\n'<hr>' +\n\n'<p><i>Automatically generated by Central Error Monitoring System.</i></p>'\n}}",
         "options": {
           "appendAttribution": true
         }
@@ -362,31 +316,19 @@
         -1792,
         -848
       ],
-      "id": "61969afe-97cf-499a-89d9-4149f913babe",
-      "name": "Daily Error Summary",
-      "webhookId": "d147ea35-e90e-49e7-ba59-331ce6cc104a",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "IbPrmrk2O9mjHcpf",
-          "name": "Gmail account"
-        }
-      }
+      "name": "Daily Error Summary"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4",
-          "mode": "list",
-          "cachedResultName": "Error Log",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4/edit?usp=drivesdk"
+          "value": "YOUR_ERROR_LOG_SHEET_ID",
+          "mode": "list"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "n8n error log",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JCC5CjiQP09jH3FclIzKCqFswtPmYKl8Lai9qrfPvL4/edit#gid=0"
+          "mode": "list"
         },
         "filtersUI": {
           "values": []
@@ -399,18 +341,10 @@
         -2304,
         -1088
       ],
-      "id": "0d5c67f3-ea1a-46d4-861e-2b07f231357f",
       "name": "Get Error Log ",
-      "alwaysOutputData": true,
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "uyqEcVpc2myXAFWi",
-          "name": "Google Sheets account"
-        }
-      }
+      "alwaysOutputData": true
     }
   ],
-  "pinData": {},
   "connections": {
     "Error Trigger": {
       "main": [
@@ -516,12 +450,5 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "ca848c66-3810-461d-9906-cfa105b9fb78",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "94c81488a7a802d99741d4e9a99e202422dfc745cdf6a7e3297f8a7d8a8f4647"
-  },
-  "nodeGroups": [],
-  "id": "twWNVSJ1LpHCLQ0v",
-  "tags": []
+  "nodeGroups": []
 }
