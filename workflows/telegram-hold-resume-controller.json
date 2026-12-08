@@ -1,0 +1,398 @@
+{
+  "name": "Telegram Hold & Resume Controller",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_query.data.split('|')[0] }}",
+                    "rightValue": "resume",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f0d15a13-707e-4fa8-be98-2ff9f9f8767b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Resume Customer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8bd9130e-9d9d-4d86-aa23-5c7334d89b2f",
+                    "leftValue": "={{ $json.callback_query.data.split('|')[0] }}",
+                    "rightValue": "hold",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hold Customer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        -64
+      ],
+      "id": "35755191-2364-451b-a281-76882857143e",
+      "name": "Pause Action"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dGpO7DvWtqz0EA7J",
+          "mode": "list",
+          "cachedResultName": "bot_pauses",
+          "cachedResultUrl": "/projects/rQczrEQlDgr0i9Yv/datatables/dGpO7DvWtqz0EA7J"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customer_key",
+              "keyValue": "={{ $json.callback_query.data.split('|')[1] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        -128
+      ],
+      "id": "f56716fe-6524-40b1-bc1c-a92df7c0ec40",
+      "name": "Resume Customer"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "dGpO7DvWtqz0EA7J",
+          "mode": "list",
+          "cachedResultName": "bot_pauses",
+          "cachedResultUrl": "/projects/rQczrEQlDgr0i9Yv/datatables/dGpO7DvWtqz0EA7J"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customer_key",
+              "keyValue": "={{ $json.callback_query.data.split('|')[1] }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_key": "={{ $json.callback_query.data.split('|')[1] }}",
+            "mode": "manual"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_key",
+              "displayName": "customer_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "paused_until",
+              "displayName": "paused_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        48
+      ],
+      "id": "53862981-9f94-486c-a04c-989942b31ec3",
+      "name": "Hold Customer"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {
+          "chatIds": "246671918"
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -624,
+        -64
+      ],
+      "id": "f8640ab4-4049-4371-bb14-3e2753d23d40",
+      "name": "Pause Buttons",
+      "webhookId": "a61be0d1-9c4e-4e7c-b148-4ef9d5af38b4",
+      "credentials": {
+        "telegramApi": {
+          "id": "sOhIWZgiWtH3J2Dj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Pause Buttons').first().json.callback_query.message.chat.id }}",
+        "text": "=🔒 تمام، البوت هيفضل ساكت مع العميلة دي لحد ما تدوسي «رجّعه دلوقتي».\nالقناة والرقم: {{ $('Pause Buttons').first().json.callback_query.data.split('|')[1] }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "▶️ رجّعه دلوقتي",
+                    "additionalFields": {
+                      "callback_data": "={{ 'resume|' + $('Pause Buttons').first().json.callback_query.data.split('|')[1] }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        48
+      ],
+      "id": "f9814020-b1ea-419e-aa8b-b5e2da3b95f6",
+      "name": "Hold Confirmation",
+      "webhookId": "738ecfdf-ca2d-4168-b302-72712129c8b3",
+      "credentials": {
+        "telegramApi": {
+          "id": "sOhIWZgiWtH3J2Dj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Pause Buttons').first().json.callback_query.message.chat.id }}",
+        "text": "=▶️ تمام، البوت رجع يرد على العميلة دي.\nالقناة والرقم: {{ $('Pause Buttons').first().json.callback_query.data.split('|')[1] }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "e92c3885-bf5f-4a25-a212-107b6b1f2225",
+      "name": "Resume Confirmation",
+      "webhookId": "d42703d1-581d-4639-b080-b66ed94a26dc",
+      "credentials": {
+        "telegramApi": {
+          "id": "sOhIWZgiWtH3J2Dj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('Pause Buttons').first().json.callback_query.id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        48
+      ],
+      "id": "b2ca9e6a-544e-4041-93ec-fb57b3812f2c",
+      "name": "Answer Hold callback",
+      "webhookId": "446526c7-90fe-4b97-9317-7de8adf4c74d",
+      "credentials": {
+        "telegramApi": {
+          "id": "sOhIWZgiWtH3J2Dj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('Pause Buttons').first().json.callback_query.id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        -128
+      ],
+      "id": "6b7a522e-f665-4bae-ac57-cf542f79228e",
+      "name": "Answer Resume Callback",
+      "webhookId": "446526c7-90fe-4b97-9317-7de8adf4c74d",
+      "credentials": {
+        "telegramApi": {
+          "id": "sOhIWZgiWtH3J2Dj",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pause Action": {
+      "main": [
+        [
+          {
+            "node": "Resume Customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hold Customer": {
+      "main": [
+        [
+          {
+            "node": "Answer Hold callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause Buttons": {
+      "main": [
+        [
+          {
+            "node": "Pause Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hold Confirmation": {
+      "main": [
+        []
+      ]
+    },
+    "Resume Customer": {
+      "main": [
+        [
+          {
+            "node": "Answer Resume Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Hold callback": {
+      "main": [
+        [
+          {
+            "node": "Hold Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Resume Callback": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true,
+    "errorWorkflow": "twWNVSJ1LpHCLQ0v"
+  },
+  "versionId": "c622c5a9-c617-4023-9caa-060019b18a09",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "94c81488a7a802d99741d4e9a99e202422dfc745cdf6a7e3297f8a7d8a8f4647"
+  },
+  "nodeGroups": [],
+  "id": "327F23YVNmHTmnuv",
+  "tags": []
+}
