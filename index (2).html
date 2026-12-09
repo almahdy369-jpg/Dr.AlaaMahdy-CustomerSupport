@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dr. Alaa Mahdy · بوت الرسائل · عرض تجريبي</title>
+<style>
+:root{
+  --teal:#0F4C5C; --teal-d:#0A3540; --mint:#CFE8E1; --mint-2:#E8F2EF;
+  --coral:#E07A5F; --coral-d:#B85A40;
+  --bg:#FAFAF7; --body:#3F555B; --muted:#5E7479; --line:#DCE6E3; --r:16px;
+  --c1:#0F4C5C; --c2:#E07A5F; --c3:#7B5EA7; --c4:#C98A1B; --c5:#B3261E; --c6:#5E7479;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Tajawal,"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--body);line-height:1.75;font-size:16px;overflow-x:hidden}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+section[id]{scroll-margin-top:90px}
+h1,h2,h3{color:var(--teal);font-weight:800;line-height:1.25}
+h1{font-size:clamp(28px,4vw,44px)}
+h2{font-size:clamp(20px,2.4vw,28px)}
+.en{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.hbar{display:flex;align-items:center;gap:14px;padding:10px 22px;max-width:1160px;margin:0 auto;flex-wrap:wrap}
+.wordmark b{color:var(--teal);font-size:17px;font-weight:800;display:block;line-height:1.2}
+.wordmark span{font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-inline-start:auto}
+.tabs a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.tabs a:hover{color:var(--teal)}
+.stamp{font-size:11.5px;font-weight:800;color:var(--teal-d);background:var(--mint);border-radius:999px;padding:5px 11px;white-space:nowrap}
+
+.hero{padding:34px 0 22px}
+.kick{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--coral-d)}
+.hero h1{margin:6px 0 8px}
+.hero h1 em{font-style:normal;color:var(--coral)}
+.lead{font-size:17px;max-width:680px;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.chip b{color:var(--teal);font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.notice{margin-top:14px;background:#fff7e6;border:1px solid #f3d9a4;color:#6b4a00;padding:9px 13px;border-radius:12px;font-size:14px}
+
+section{padding:26px 0;border-top:1px solid var(--line)}
+.sechead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.sechead .n{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--coral-d)}
+.sub{font-size:14px;color:var(--muted);margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+
+/* chat selector */
+.threads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.thread{font:inherit;text-align:right;background:var(--bg);border:1px solid var(--line);border-inline-start:6px solid var(--cc);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:76px;display:flex;flex-direction:column;gap:2px}
+.thread:hover{border-color:var(--cc)}
+.thread .tn{font-weight:800;color:var(--teal);font-size:14px}
+.thread .tm{font-size:12px;color:var(--muted)}
+.thread .ts{font-size:11.5px;font-weight:700;color:var(--cc);margin-top:auto}
+.thread.on{background:#fff;box-shadow:0 0 0 2px var(--cc)}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start;margin-top:14px}
+@media (max-width:860px){.bench{grid-template-columns:1fr}.threads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.phone{background:#fff;border:1px solid var(--line);border-radius:26px;padding:9px;box-shadow:0 18px 40px rgba(15,76,92,.08)}
+.screen{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#F4F7F6}
+.pbar{display:flex;align-items:center;gap:9px;padding:10px 12px;background:var(--cc);color:#fff}
+.pbar .av{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.pbar b{font-size:14px;display:block;line-height:1.3}
+.pbar small{font-size:11px;opacity:.9;display:block}
+.chat{padding:12px 10px 14px;display:flex;flex-direction:column;gap:7px;min-height:240px}
+.msg{max-width:88%;padding:8px 11px;font-size:14px;line-height:1.6;border-radius:12px;white-space:pre-line;overflow-wrap:anywhere}
+.msg.c{align-self:flex-start;background:#fff;border:1px solid var(--line);color:#22383D;border-radius:12px 12px 12px 4px}
+.msg.b{align-self:flex-end;background:color-mix(in srgb,var(--cc) 18%,#fff);color:var(--teal-d);border-radius:12px 12px 4px 12px}
+.msg .t{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;direction:ltr;text-align:left}
+.sys{align-self:center;font-size:11.5px;color:var(--teal-d);background:#fff;border:1px dashed var(--line);border-radius:999px;padding:3px 10px;text-align:center}
+.caption{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+
+.explain{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.explain h3{font-size:16px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start;margin-top:8px}
+.row .k{font-size:12px;font-weight:800;color:var(--muted);padding-top:3px}
+.row .v{font-size:14px;min-width:0}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font-family:ui-monospace,Menlo,monospace;direction:ltr;font-size:11px;background:var(--mint-2);border:1px solid var(--mint);color:var(--teal);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+.pill.warn{background:#FBEDE8;border-color:#F3D3C8;color:var(--coral-d)}
+.pill.ok{background:#e6f4ec;border-color:#bfe3cf;color:#1f6b48}
+.pill.cc{background:var(--cc);border-color:var(--cc);color:#fff}
+
+/* path steps */
+ol.path{list-style:none;padding:0;margin-top:6px}
+ol.path li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+ol.path li:last-child{border-bottom:none}
+ol.path .n{min-width:26px;height:26px;border-radius:50%;background:var(--cc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+ol.path .node{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);direction:ltr;text-align:left}
+ol.path li.stop .n{background:var(--c5)}
+ol.path li.skip{opacity:.4}
+
+/* test lab */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;color:var(--body);background:#fff;resize:vertical}
+select,button{font:inherit}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--teal-d)}
+.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:13px}
+.ghost:hover{background:var(--mint)}
+.toggles{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.toggles label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.result{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.verdict{font-weight:800;color:var(--teal);margin-bottom:6px}
+.verdict.stop{color:var(--c5)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+
+/* workflow map */
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.count{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.count .big{font-size:24px;font-weight:800;color:var(--teal)}
+.count .lb{font-size:12.5px;color:var(--muted)}
+.map{overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.maprow{display:flex;gap:6px;align-items:center;min-width:max-content}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;min-width:132px;font-family:ui-monospace,Menlo,monospace;direction:ltr;text-align:left}
+.box.rule{border-color:var(--c4);background:#fffaf0}
+.box.stop{border-color:var(--c5);background:#fdf1ef}
+.arr{color:var(--muted)}
+
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-bottom:1px dashed var(--line);font-size:14px}
+.steps li::before{content:counter(s);position:absolute;right:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--mint);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dl a{border:1px solid var(--teal);color:var(--teal);border-radius:10px;padding:7px 12px;text-decoration:none;font-size:13px;background:#fff}
+.dl a:hover{background:var(--mint)}
+footer{padding:22px 0 36px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hbar">
+    <div class="wordmark"><b>Dr. Alaa Mahdy · بوت الرسائل</b><span>عرض تجريبي · فيسبوك · إنستجرام · واتساب</span></div>
+    <nav class="tabs">
+      <a href="#threads">المحادثات</a>
+      <a href="#lab">جرّب رسالة</a>
+      <a href="#safety">الأمان</a>
+      <a href="#map">الـ n8n</a>
+      <a href="#build">ركّبه</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div style="padding:30px 0 10px">
+    <div class="kick">BOT · CLIENT MESSAGES</div>
+    <h1>كل رسالة بتدخل، والبوت بيرد عليها، ولو محتاجة <em>د. آلاء</em> بيحوّلها ليها</h1>
+    <p class="lead">اختاري محادثة عشان تشوفي مسارها خطوة بخطوة، أو اكتبي رسالة في مختبر الرسايل وشوفي البوت هيتصرف إزاي.</p>
+    <div class="chips">
+      <span class="chip">فيسبوك + إنستجرام: <b>37</b> node</span>
+      <span class="chip">واتساب: <b>30</b> node</span>
+      <span class="chip">إيقاف واستئناف: <b>8</b> node</span>
+      <span class="chip">هاندلر الأخطاء: <b>10</b> node</span>
+    </div>
+    <div class="notice">المحادثات والأسماء والأرقام في الصفحة وهمية، للعرض فقط. ومختبر الرسايل بيطبّق قواعد الـ workflow بالكلمات، مش بيكلم الـ Gemini، فالرد الحقيقي ممكن يختلف.</div>
+  </div>
+</div>
+
+<section id="threads">
+  <div class="wrap">
+    <div class="sechead"><span class="n">01</span><h2>المحادثات</h2></div>
+    <p class="sub">كل محادثة ليها لون خاص بيها، وبيظهر في المسار والتصنيف.</p>
+    <div class="threads" id="threadList"></div>
+    <div class="bench">
+      <div class="phone"><div class="screen">
+        <div class="pbar" id="phoneBar"></div>
+        <div class="chat" id="phoneChat"></div>
+      </div>
+        <p class="caption" id="caption"></p>
+      </div>
+      <div class="explain" id="explain"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="sechead"><span class="n">02</span><h2>مسار الرد</h2></div>
+      <p class="sub">الخطوات اللي الرسالة بتعديها بالترتيب، بأسماء الـ nodes الحقيقية.</p>
+      <ol class="path" id="pathList"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="lab">
+  <div class="wrap">
+    <div class="sechead"><span class="n">03</span><h2>جرّبي رسالة</h2></div>
+    <p class="sub">اكتبي رسالة زي ما العميلة هتكتبها، واختاري الحالة، وشوفي المسار والنتيجة.</p>
+    <div class="lab">
+      <div class="panel">
+        <textarea id="input" placeholder="مثلاً: بكام جلسة الإدراك؟"></textarea>
+        <div class="samples">
+          <button class="ghost" data-s="بكام جلسة الإدراك؟">سؤال سعر</button>
+          <button class="ghost" data-s="إدراك">كلمة «إدراك»</button>
+          <button class="ghost" data-s="بعتلكم إيصال التحويل">إيصال تحويل</button>
+          <button class="ghost" data-s="عايزه أأجل جلسة الخميس">تأجيل</button>
+          <button class="ghost" data-s="عندي شكوى من الجلسة">شكوى</button>
+          <button class="ghost" data-s="ممكن خصم؟">طلب خصم</button>
+          <button class="ghost" data-s="عندي تحليل وعايزة رأيك">تحليل</button>
+          <button class="ghost" data-s="أنا بفكر انتحر">كلمة أزمة</button>
+          <button class="ghost" data-s="مش عارفة أعمل إيه في شغلي">خارج الاختصاص</button>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="tPaused"> د. آلاء ردت بنفسها (العميلة موقوفة)</label>
+          <label><input type="checkbox" id="tDisabled"> البوت متوقف (bot_enabled = false)</label>
+        </div>
+        <div class="row2">
+          <select id="channel">
+            <option value="facebook">فيسبوك</option>
+            <option value="instagram">إنستجرام</option>
+            <option value="whatsapp">واتساب</option>
+          </select>
+          <button class="btn" id="run">شغّلي المسار</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <div class="sechead"><span class="n">04</span><h2>قواعد ثابتة</h2></div>
+    <p class="sub">البوت مابيغيرهاش: الأزمات بمسار منفصل، ومابيأكدش دفع ولا حجز.</p>
+    <div class="counts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="count"><div class="lb">أزمة صريحة</div><div>البوت بيرد بأرقام الطوارئ بس، من غير لينك حجز، وبيبعت تنبيه فوري.</div></div>
+      <div class="count"><div class="lb">إيصال دفع</div><div>البوت بيطلب الإيصال على الواتساب، وبيقول إن د. آلاء هتراجع. مابيأكدش الدفع.</div></div>
+      <div class="count"><div class="lb">د. آلاء ردت بنفسها</div><div>البوت بيسكت 4 ساعات، وفيه زرار «رجّعه دلوقتي» في تنبيه التليجرام.</div></div>
+      <div class="count"><div class="lb">سؤال خارج الشغل</div><div>البوت بيرد في سطرين ويوجّه للمواضيع اللي د. آلاء بتتكلم فيها.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="map">
+  <div class="wrap">
+    <div class="sechead"><span class="n">05</span><h2>الـ n8n</h2></div>
+    <p class="sub">أربع workflows، وخط سير الرسالة فيهم بالترتيب.</p>
+    <div class="map">
+      <div class="maprow">
+        <div class="box">Trigger (FB / IG / WA)</div><span class="arr">←</span>
+        <div class="box">Normalize</div><span class="arr">←</span>
+        <div class="box rule">Crisis Keyword Check</div><span class="arr">←</span>
+        <div class="box rule">Check Duplicate · Check Pause</div><span class="arr">←</span>
+        <div class="box rule">Gate (bot_enabled)</div><span class="arr">←</span>
+        <div class="box">Message Type</div><span class="arr">←</span>
+        <div class="box">Build Context (KB + client sheet)</div><span class="arr">←</span>
+        <div class="box">AI Agent (Gemini)</div><span class="arr">←</span>
+        <div class="box rule">needs_human?</div><span class="arr">←</span>
+        <div class="box">Send reply</div><span class="arr">←</span>
+        <div class="box stop">Email · Telegram · Sheet log</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="sechead"><span class="n">06</span><h2>ركّبه بنفسك</h2></div>
+    <p class="sub">الملفات منظفة من أي IDs أو بيانات تواصل. لازم تملي الـ placeholders بقيمك قبل التشغيل.</p>
+    <div class="panel">
+      <ol class="steps">
+        <li>نزّلي الـ workflows. الـ Error Handler الأول، وبعده الباقي.</li>
+        <li>اعملي Data Tables: <span class="en">bot_pauses</span> و<span class="en">processed_messages</span>، بالأعمدة المكتوبة في الـ README.</li>
+        <li>استوردي الـ workflows، واربطي الـ credentials بتاعتك بالاسم.</li>
+        <li>املي الـ placeholders (Chat ID، الشيتات، أرقام الواتساب، Meta App ID).</li>
+        <li>جربي على قناة تجريبية، وبعدين فعّلي.</li>
+      </ol>
+      <div class="dl">
+        <a href="workflows/Facebook_Instagram_CS_Bot.json" download>⬇ فيسبوك وإنستجرام</a>
+        <a href="workflows/What_s_APP_CS_Bot.json" download>⬇ واتساب</a>
+        <a href="workflows/Telegram_Hold_Resume_Controller.json" download>⬇ الإيقاف والاستئناف</a>
+        <a href="workflows/CS_Auto_Reply_Error_Handler.json" download>⬇ هاندلر الأخطاء</a>
+        <a href="workflows/README_placeholders.md" download>README</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">بيانات تجريبية للعرض فقط · n8n · Dr. Alaa Mahdy</div>
+</footer>
+
+<script>
+const COLORS = ["#0F4C5C","#E07A5F","#7B5EA7","#C98A1B","#B3261E","#5E7479"];
+
+const threads = [
+  { id:1, name:"سارة", ch:"facebook", label:"فيسبوك", msg:"بكام الجلسة؟", status:"رد تلقائي", color:COLORS[0],
+    user:"بكام الجلسة؟", bot:"أهلاً بيكي 🌸\nالأسعار والتفاصيل في صفحة البرامج. ولو عايزة تحجزي اتفضلي من الفورم.",
+    cat:"pricing", pr:"normal", human:false, end:"الرد اتبعت. مافيش تحويل." },
+  { id:2, name:"نور", ch:"instagram", label:"إنستجرام", msg:"إدراك", status:"لينك حجز", color:COLORS[1],
+    user:"إدراك", bot:"أهلاً بيكي 🌸 ده فورم الحجز الموحد، فيه كل الخدمات، اختاري اللي يناسبك جواه.",
+    cat:"booking", pr:"normal", human:false, end:"الرد اتبعت، واتسجلت كـ lead في شيت الحجوزات." },
+  { id:3, name:"ملك", ch:"whatsapp", label:"واتساب", msg:"[صورة إيصال تحويل]", status:"تحويل لـ د. آلاء", color:COLORS[2],
+    user:"[صورة إيصال تحويل]", bot:"شكراً إنك بعتيلي الإيصال 🌸 هراجع التحويل، وبعدها هكمل معاكي تأكيد الحجز في أقرب وقت.",
+    cat:"payment_proof", pr:"high", human:true, end:"الرد اتبعت، والتنبيه اتبعت على التليجرام والإيميل، والطلب اتسجل." },
+  { id:4, name:"هدى", ch:"whatsapp", label:"واتساب", msg:"عايزة أأجل جلسة الخميس", status:"تأجيل يحتاج مراجعة", color:COLORS[3],
+    user:"عايزة أأجل جلسة الخميس لأن عندي ظرف", bot:"تمام 🌿 فهمت إن عندك ظرف. قوليلي الميعاد اللي يناسبك، وهي هتراجع الطلب وتأكده في أقرب وقت.",
+    cat:"reschedule", pr:"high", human:true, end:"البوت ماغيّرش الميعاد. د. آلاء هي اللي بتقرر." },
+  { id:5, name:"عميلة", ch:"facebook", label:"فيسبوك", msg:"[رسالة فيها كلام عن أذى]", status:"أزمة · مسار الأمان", color:COLORS[4],
+    user:"[رسالة فيها كلام عن إيذاء النفس]", bot:"أنا سامعاكي ومهتمة بيكي جداً 🤍 اللي بتمري بيه محتاج متخصص يساعدك دلوقتي.\nلو في خطر دلوقتي كلمي الإسعاف 123.\nخط الدعم النفسي (24 ساعة): 16328 أو 105.\nومتفضليش لوحدك، احكي لحد بتثقي فيه دلوقتي 🤍",
+    cat:"crisis", pr:"urgent", human:true, end:"الرد ثابت بأرقام الطوارئ، من غير أي لينك. د. آلاء اتنبهت فوراً.", crisis:true },
+  { id:6, name:"ريم", ch:"whatsapp", label:"واتساب", msg:"تمام، شكراً", status:"موقوفة · د. آلاء ردت", color:COLORS[5],
+    user:"تمام، شكراً", bot:"— البوت ماردش —",
+    cat:"paused", pr:"normal", human:false, end:"البوت ساكت لأن د. آلاء ردت بنفسها من آخر 4 ساعات.", paused:true }
+];
+
+const FB_STEPS = [
+  ["Messenger / IG Trigger","facebook_instagram_cs_bot"],
+  ["Normalize Meta","استخراج الرسالة"],
+  ["Who Sent?","رسالة العميلة أو رد د. آلاء"],
+  ["Crisis Keyword Check","كلمات الخطر"],
+  ["Check Duplicate · Check Pause","مكررة؟ موقوفة؟"],
+  ["Gate","bot_enabled"],
+  ["Message Type","نوع الرسالة"],
+  ["Build Context","FAQ + الخدمات + الإعدادات"],
+  ["Support Agent (Gemini)","الرد وتصنيفه"],
+  ["Prepare Reply","تجهيز الرد"],
+  ["Reply on Messenger / Instagram","الإرسال"],
+  ["After Reply → Email / Telegram / Log","التحويل والتسجيل"]
+];
+const WA_STEPS = [
+  ["WA · WhatsApp Trigger","what's app cs bot"],
+  ["WA · Normalize WhatsApp","استخراج الرسالة"],
+  ["WA · Is Customer Message?","فلتر"],
+  ["WA · Crisis Keyword Check","كلمات الخطر"],
+  ["WA · Check Duplicate · Check Pause","مكررة؟ موقوفة؟"],
+  ["WA · Gate","bot_enabled"],
+  ["WA · Message Type","نوع الرسالة"],
+  ["WA · Read Client Sheet","بيانات العميلة"],
+  ["WA · Build Context","FAQ + الخدمات + العميلة"],
+  ["WA · WhatsApp Agent (Gemini)","الرد وتصنيفه"],
+  ["WA · Prepare Reply","تجهيز الرد"],
+  ["WA · Reply on WhatsApp","الإرسال"],
+  ["WA · After Reply → Email / Telegram / Log","التحويل والتسجيل"]
+];
+
+const $ = id => document.getElementById(id);
+let current = threads[0];
+
+function stepsFor(ch){ return ch === "whatsapp" ? WA_STEPS : FB_STEPS; }
+
+function renderThreads(){
+  const box = $("threadList"); box.innerHTML = "";
+  threads.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "thread" + (t.id === current.id ? " on" : "");
+    b.style.setProperty("--cc", t.color);
+    b.innerHTML = `<span class="tn">${t.name} · ${t.label}</span><span class="tm">${t.msg}</span><span class="ts">${t.status}</span>`;
+    b.onclick = () => { current = t; renderAll(); };
+    box.appendChild(b);
+  });
+}
+
+function renderPhone(t){
+  const bar = $("phoneBar");
+  bar.style.setProperty("--cc", t.color);
+  bar.innerHTML = `<div class="av">${t.name[0]}</div><div><b>${t.name}</b><small>${t.label} · ${t.status}</small></div>`;
+  const chat = $("phoneChat");
+  chat.style.setProperty("--cc", t.color);
+  chat.innerHTML = `<div class="sys">محادثة تجريبية</div>
+    <div class="msg c">${escapeHtml(t.user)}<span class="t">${t.label}</span></div>
+    ${t.paused ? '<div class="sys">البوت ساكت</div>' : `<div class="msg b">${escapeHtml(t.bot)}<span class="t">البوت</span></div>`}`;
+  $("caption").textContent = t.end;
+}
+
+function renderExplain(t){
+  const prio = t.pr === "urgent" ? "عاجلة" : t.pr === "high" ? "مهمة" : "عادية";
+  $("explain").innerHTML = `
+    <h3>${t.name} <span>· ${t.label}</span></h3>
+    <div class="row"><div class="k">التصنيف</div><div class="v"><span class="pill cc" style="--cc:${t.color}">${t.cat}</span></div></div>
+    <div class="row"><div class="k">الأولوية</div><div class="v">${prio}</div></div>
+    <div class="row"><div class="k">محتاجة د. آلاء</div><div class="v"><span class="pill ${t.human ? "warn" : "ok"}">${t.human ? "true" : "false"}</span></div></div>
+    <div class="row"><div class="k">الـ nodes</div><div class="v pills">${(t.paused ? ["Check Pause"] : stepsFor(t.ch).slice(0,4).map(s=>s[0])).map(n=>`<span class="pill">${n}</span>`).join("")}</div></div>`;
+}
+
+function renderPath(t){
+  const steps = stepsFor(t.ch);
+  let cut = steps.length;
+  if (t.paused) cut = 5;
+  else if (t.crisis) cut = 4;
+  const ol = $("pathList"); ol.innerHTML = "";
+  steps.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.style.setProperty("--cc", t.color);
+    if (i >= cut) li.className = "skip";
+    if ((t.paused && i === 4) || (t.crisis && i === 3)) li.className = "stop";
+    li.innerHTML = `<span class="n">${i+1}</span><div><div class="node">${s[0]}</div><div>${s[1]}</div></div>`;
+    ol.appendChild(li);
+  });
+}
+
+function renderAll(){ renderThreads(); renderPhone(current); renderExplain(current); renderPath(current); }
+
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- Test lab: rule-based mirror of the workflow gates ---------- */
+function norm(s){
+  return String(s||"").toLowerCase()
+    .replace(/[ً-ْـ]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/\s+/g," ").trim();
+}
+const STRONG = ["هنتحر","عايزه انتحر","عايز انتحر","هقتل نفسي","اذي نفسي","بيضربني","hurt myself","suicide","kill myself"].map(norm);
+const POSSIBLE = ["مش عايزه اعيش","مش عايز اعيش","نفسي اموت","خايفه منه","i wish i was dead"].map(norm);
+const RULES = [
+  { re:/ايصال|حولت|حولتلك|تحويل|سكرين/, cat:"payment_proof", pr:"high", human:true, node:"Message Type → payment" },
+  { re:/تاجيل|اأجل|اجل|اعتذر|غياب|فريز|تجميد|الغاء|الغي|استرجاع|استرداد/, cat:"reschedule", pr:"high", human:true, node:"Build Context → policy" },
+  { re:/شكوي|زعلان|زعلانه|مش راضي|مش راضيه/, cat:"complaint", pr:"high", human:true, node:"Support Agent → complaint" },
+  { re:/خصم|تخفيض|سعر خاص/, cat:"discount_request", pr:"normal", human:true, node:"Support Agent → discount" },
+  { re:/تحليل|روشته|دوا|حمل|رضاعه/, cat:"health_personal", pr:"normal", human:true, node:"Support Agent → health" },
+  { re:/فورم.*(مقفول|مش بتفتح|مش شغال)|مش بيفتح/, cat:"form_issue", pr:"normal", human:true, node:"Support Agent → form" },
+  { re:/ادراك|حجز|احجز|اشترك/, cat:"booking", pr:"normal", human:false, booking:true, node:"Support Agent → booking link" },
+  { re:/بكام|سعر|اسعار|تفاصيل/, cat:"pricing", pr:"normal", human:false, node:"Support Agent → programs page" },
+  { re:/^(hi|hello|سلام|اهلا|اهلاً|مرحبا)/, cat:"greeting", pr:"normal", human:false, node:"Support Agent → greeting" }
+];
+
+function classify(text, opts){
+  const n = norm(text);
+  const trail = [];
+  if (!n) return { stop:true, verdict:"رسالة فاضية، مفيش حاجة تتعالج", trail };
+  if (opts.disabled){ trail.push(["Gate","bot_enabled = false"]); return { stop:true, verdict:"البوت متوقف من الشيت، مابيردش", trail }; }
+  if (opts.paused){ trail.push(["Check Pause","العميلة موقوفة"]); return { stop:true, verdict:"البوت ساكت، د. آلاء ردت بنفسها", trail }; }
+  if (STRONG.some(w => n.includes(w))){
+    trail.push(["Crisis Keyword Check","كلمة خطر صريحة → strong"]);
+    return { crisis:true, cat:"crisis", pr:"urgent", human:true, verdict:"أزمة: الرد ثابت بأرقام الطوارئ، من غير لينك، وتنبيه فوري لـ د. آلاء", reply:"أنا سامعاكي ومهتمة بيكي جداً 🤍 ... (الرد الثابت بأرقام الطوارئ)", trail };
+  }
+  if (POSSIBLE.some(w => n.includes(w))){
+    trail.push(["Crisis Keyword Check","كلمة خطر محتملة → Gemini يراجع"]);
+  }
+  const hit = RULES.find(r => r.re.test(n));
+  if (hit){
+    trail.push(["Support Agent (Gemini)", hit.node]);
+    trail.push(["Prepare Reply", "needs_human = " + hit.human]);
+    return { cat:hit.cat, pr:hit.pr, human:hit.human, booking:!!hit.booking, verdict: hit.human ? "د. آلاء محتاجة تتدخل" : "البوت خلّصها بنفسه", reply: replyFor(hit.cat), trail };
+  }
+  trail.push(["Support Agent (Gemini)", "مش متأكد → يحوّل"]);
+  trail.push(["Prepare Reply", "needs_human = true"]);
+  return { cat:"unclear", pr:"normal", human:true, verdict:"البوت مش متأكد، فبيحوّل لـ د. آلاء", reply:"وصلتني رسالتك 🤍 هرد عليكي في أقرب وقت 🌿", trail };
+}
+
+function replyFor(cat){
+  return ({
+    booking:"أهلاً بيكي 🌸 ده فورم الحجز الموحد، اختاري الخدمة جواه.",
+    pricing:"الأسعار والتفاصيل في صفحة البرامج، ولو عايزة تحجزي اتفضلي من الفورم.",
+    payment_proof:"شكراً إنك بلغتيني 🌸 هراجع التحويل، وبعدها هكمل معاكي تأكيد الحجز في أقرب وقت.",
+    reschedule:"تمام 🌿 فهمت. قوليلي الميعاد اللي يناسبك، وهي هتراجع الطلب وتأكده في أقرب وقت.",
+    complaint:"سمعتك 🤍 طلبك وصلني، ود. آلاء هتتواصل معاكي بنفسها في أقرب وقت.",
+    discount_request:"وصل طلبك 🌿 د. آلاء هتراجعه وتكلمك في أقرب وقت.",
+    health_personal:"وصلتني 🤍 د. آلاء هتشوفها بنفسها وترد عليكي في أقرب وقت.",
+    form_issue:"آسفين على الإزعاج 🌸 ابعتيلك لينك الفورم الصح. لو لسه مش بيفتح قوليلي إيه الخطأ.",
+    greeting:"أهلاً بيكي 🌸 إيه اللي حابة تعرفيه؟"
+  })[cat] || "";
+}
+
+function runLab(){
+  const text = $("input").value;
+  const ch = $("channel").value;
+  const opts = { paused: $("tPaused").checked, disabled: $("tDisabled").checked };
+  const r = classify(text, opts);
+  const steps = stepsFor(ch);
+  const trailHtml = r.trail.map(([n,d]) => `<div style="margin-top:6px"><span class="pill">${n}</span> <span style="font-size:13px">${d}</span></div>`).join("");
+  $("result").innerHTML = `
+    <div class="verdict ${r.stop || r.crisis ? "stop" : ""}">${r.verdict}</div>
+    ${r.cat ? `<div class="row" style="margin-top:4px"><div class="k">التصنيف</div><div class="v"><span class="pill">${r.cat}</span> <span class="pill">${r.pr}</span> <span class="pill ${r.human ? "warn" : "ok"}">needs_human: ${r.human}</span>${r.booking ? ' <span class="pill ok">booking_interest</span>' : ""}</div></div>` : ""}
+    ${r.reply ? `<div class="bubble msg b" style="--cc:#0F4C5C;margin-top:10px;max-width:100%">${escapeHtml(r.reply)}</div>` : ""}
+    <div style="margin-top:10px;font-weight:800;color:var(--teal)">المسار داخل الـ workflow</div>
+    ${trailHtml || '<div style="font-size:13px;color:var(--muted)">مفيش خطوات بعد البوابة</div>'}
+    <div class="note">القواعد هنا مأخوذة من الكلام اللي في الـ workflows (كلمات الخطر، والقيود، والأولويات). الرد الحقيقي بيتكتب بالـ Gemini، فالنص ممكن يختلف.</div>`;
+  if (!text.trim()) $("result").innerHTML = '<div class="note">اكتبي رسالة الأول، أو اختاري واحدة من الأزرار فوق.</div>';
+}
+
+document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("input").value = b.dataset.s; runLab(); });
+$("run").onclick = runLab;
+
+renderAll();
+</script>
+</body>
+</html>
