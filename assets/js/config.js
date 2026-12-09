@@ -6,5 +6,5 @@
   };
 */
 window.DEMO_CONFIG = {
-  webhookUrl: ""
+  webhookUrl: "https://creative-drizzly-nutty.ngrok-free.dev/webhook/customer-support-demo"
 };
