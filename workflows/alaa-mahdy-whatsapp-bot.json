@@ -1,0 +1,1634 @@
+{
+  "name": "What's APP CS Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {
+          "messageStatusUpdates": [
+            "failed"
+          ]
+        }
+      },
+      "id": "c30db735-5a74-4ef7-ab21-7e6e0f1ea3d8",
+      "name": "WA · WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        400
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "wa-channel",
+              "name": "channel",
+              "type": "string",
+              "value": "whatsapp"
+            },
+            {
+              "id": "wa-cid",
+              "name": "customer_id",
+              "type": "string",
+              "value": "={{ $json.messages?.[0]?.from ?? \"\" }}"
+            },
+            {
+              "id": "wa-name",
+              "name": "customer_name",
+              "type": "string",
+              "value": "={{ $json.contacts?.[0]?.profile?.name ?? \"\" }}"
+            },
+            {
+              "id": "wa-type",
+              "name": "message_type",
+              "type": "string",
+              "value": "={{ $json.messages?.[0]?.type ?? \"\" }}"
+            },
+            {
+              "id": "wa-text",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.messages?.[0]?.text?.body ?? $json.messages?.[0]?.image?.caption ?? $json.messages?.[0]?.document?.caption ?? $json.messages?.[0]?.button?.text ?? $json.messages?.[0]?.interactive?.button_reply?.title ?? $json.messages?.[0]?.interactive?.list_reply?.title ?? \"\" }}"
+            },
+            {
+              "id": "wa-file",
+              "name": "file_name",
+              "type": "string",
+              "value": "={{ $json.messages?.[0]?.document?.filename ?? \"\" }}"
+            },
+            {
+              "id": "wa-media",
+              "name": "media_id",
+              "type": "string",
+              "value": "={{ $json.messages?.[0]?.image?.id ?? \"\" }}"
+            },
+            {
+              "id": "wa-pnid",
+              "name": "phone_number_id",
+              "type": "string",
+              "value": "={{ $json.metadata?.phone_number_id ?? \"\" }}"
+            },
+            {
+              "id": "wa-mid",
+              "name": "mid",
+              "type": "string",
+              "value": "={{ $json.messages?.[0]?.id ?? \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "54f3a538-6d70-4ee7-bbaf-a57dd3685b7a",
+      "name": "WA · Normalize WhatsApp",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f-cid",
+              "leftValue": "={{ $json.customer_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "id": "f-type",
+              "leftValue": "={{ $json.message_type }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c686ec84-705c-439f-b92f-5fe0844953a1",
+      "name": "WA · Is Customer Message?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "mt-img",
+                    "leftValue": "={{ $json.message_type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "image"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "mt-av",
+                    "leftValue": "={{ $json.message_type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "rightValue": "^(audio|voice|video|document)$"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice / video / file"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c286bacb-39c6-411a-8574-4bb3037a180e",
+                    "leftValue": "={{ $json.message_type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "mt-ign",
+                    "leftValue": "={{ $json.message_type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "rightValue": "^(?!(?:image|audio|video|voice|file|share|ig_post|ig_reel|reel|fallback|text)$).+$"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ignore"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "b10727f1-bd3e-4352-acfd-9787d1cddf96",
+      "name": "WA · Message Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.media_id }}"
+      },
+      "id": "a02425d7-d066-4066-8903-4357afb010e0",
+      "name": "WA · Get Image URL",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        240
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "WhatsApp account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "6160104a-9b9f-40bb-b5e5-b17a17ab6789",
+      "name": "WA · Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1184,
+        240
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "WhatsApp account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aw-pn",
+              "name": "phone_number_id",
+              "value": "={{ $json.phone_number_id }}",
+              "type": "string"
+            },
+            {
+              "id": "aw-cid",
+              "name": "customer_id",
+              "value": "={{ $json.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "aw-rep",
+              "name": "reply",
+              "value": "={{ ({ document: 'معلش🤍 مش بقدر أفتح الملفات هنا.\\nلو ده إيصال أو تحاليل ابعتيه صورة (سكرين شوت)، ولو حاجة تانية اكتبيلي هو عن إيه 🌿', video: 'معلش يا جميلة 🤍 مش بقدر أشوف الفيديوهات هنا.\\nممكن تكتبيلي اللي حابة تقوليه في رسالة، وأنا أرد عليكي 🌿' })[$('WA · Is Customer Message?').item.json.message_type] || 'معلش يا جميلة 🤍 مش بقدر أسمع الرسايل الصوتية هنا.\\nممكن تكتبيلي اللي حابة تقوليه في رسالة، وأنا أرد عليكي 🌿' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bbdc387e-c3e0-44b7-83a3-980adcdfc690",
+      "name": "WA · Ask To Write",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1296,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// WA · Build Context\n// تجهيز بيانات الرسالة + Knowledge Base + بيانات العميلة\n// ==========================================\n\nconst rowsOf = (vr) => {\n  const values = (vr && vr.values) || [];\n  const headers = values[0] || [];\n\n  return values.slice(1)\n    .map(row => Object.fromEntries(\n      headers.map((header, index) => [header, row[index] ?? ''])\n    ))\n    .filter(obj => Object.values(obj).some(\n      value => String(value).trim() !== ''\n    ));\n};\n\nconst msg = $('WA · Is Customer Message?').first().json;\n\n// ==========================================\n// 1) قراءة قاعدة المعرفة والأسعار والأسئلة\n// ==========================================\n\nconst kbRanges = $('WA · Read Bot Sheet').first().json.valueRanges || [];\n\nconst faq = rowsOf(kbRanges[0]);\nconst services = rowsOf(kbRanges[1]);\nconst settings = rowsOf(kbRanges[2]);\n\nlet kb = '## الخدمات والأسعار ولينكات الحجز\\n';\n\nfor (const s of services) {\n  kb += '### ' + s.service + '\\n';\n  kb += '- الوصف: ' + s.description + '\\n';\n  kb += '- المدة: ' + s.duration + '\\n';\n  kb += '- السعر: ' + s.price_egp + ' جنيه / $' + s.price_usd + '\\n';\n  kb += '- تفاصيل وسياسات: ' + s.notes + '\\n';\n  kb += '- لينك فورم الحجز: ' + s.booking_link + '\\n\\n';\n}\n\nkb += '## معلومات عامة\\n';\n\nfor (const s of settings) {\n  kb += '- ' + s.key + ': ' + s.value + '\\n';\n}\n\nkb += '\\n## الأسئلة المتكررة والردود المعتمدة\\n';\n\nfor (const f of faq) {\n  kb += '### س' + f.id + ' (' + f.category + '): ' + f.question + '\\n';\n  kb += 'بييجي كده: ' + f.variations + '\\n';\n  kb += 'الرد المعتمد:\\n' + f.answer + '\\n\\n';\n}\n\n// ==========================================\n// 2) قراءة بيانات العميلة من الشيت\n// ==========================================\n\nconst digits = value => String(value ?? '').replace(/\\D/g, '');\n\nconst normalizePhone = value => {\n  const d = digits(value);\n  return d.length >= 10 ? d.slice(-10) : '';\n};\n\nconst customerPhone = normalizePhone(msg.customer_id);\n\nconst tabs = [\n  'Clients',\n  'Upcoming',\n  'Bookings – Sessions',\n  'Bookings – Journey',\n  'Bookings – Nutrition'\n];\n\nlet clientRanges = [];\n\ntry {\n  clientRanges = $('WA · Read Client Sheet').first().json.valueRanges || [];\n} catch (error) {\n  clientRanges = [];\n}\n\nconst clientRows = rowsOf(clientRanges[0]);\nconst upcomingRows = rowsOf(clientRanges[1]);\nconst sessionRows = rowsOf(clientRanges[2]);\nconst journeyRows = rowsOf(clientRanges[3]);\nconst nutritionRows = rowsOf(clientRanges[4]);\n\n// ==========================================\n// 3) البحث برقم الواتساب في أعمدة الأرقام فقط\n// ==========================================\n\nconst phoneColumns = [\n  'الواتساب',\n  'رقم الواتساب (بكود الدولة)',\n  'رقم الواتساب'\n];\n\nconst findByPhone = (rows) => {\n  return rows.filter(row => {\n    return phoneColumns.some(column => {\n      const value = row[column];\n      return value && normalizePhone(value) === customerPhone;\n    });\n  });\n};\n\nconst matchedClients = customerPhone\n  ? findByPhone(clientRows)\n  : [];\n\nconst matchedSessions = customerPhone\n  ? findByPhone(sessionRows)\n  : [];\n\nconst matchedJourney = customerPhone\n  ? findByPhone(journeyRows)\n  : [];\n\nconst matchedNutrition = customerPhone\n  ? findByPhone(nutritionRows)\n  : [];\n\n// ==========================================\n// 4) تجهيز بيانات العميلة الأساسية\n//    بدون الملاحظات الخاصة أو البيانات الحساسة\n// ==========================================\n\nconst cleanFields = (row, allowedFields) => {\n  const result = {};\n\n  for (const field of allowedFields) {\n    const value = row[field];\n\n    if (\n      value !== undefined &&\n      value !== null &&\n      String(value).trim() !== ''\n    ) {\n      result[field] = value;\n    }\n  }\n\n  return result;\n};\n\nconst safeClientFields = [\n  'الاسم',\n  'الواتساب',\n  'البلد',\n  'أول حجز',\n  'الخدمات',\n  'الباقة الحالية',\n  'آخر جلسة',\n  'الجلسة الجاية',\n  'عدد الجلسات',\n  'منهم مجانية 🎁',\n  'دفعت (جنيه)',\n  'دفعت ($)'\n];\n\nconst safeUpcomingFields = [\n  'العميلة',\n  'الباقة',\n  'الجاي',\n  'مستحق يوم',\n  'الحالة',\n  'اتعمل'\n];\n\n// بيانات الحجوزات التشغيلية فقط.\n// لا نرسل إجابات الاستبيانات أو الملاحظات الخاصة.\n\nconst safeBookingFields = [\n  'id',\n  'تاريخ الحجز',\n  'الجلسة',\n  'الاسم بالكامل',\n  'رقم الواتساب (بكود الدولة)',\n  '✅ الميعاد',\n  'حوّلت إزاي',\n  'المبلغ',\n  '🔒 ملاحظة التأكيد'\n];\n\nconst clientProfiles = matchedClients.map(row =>\n  cleanFields(row, safeClientFields)\n);\n\n// ==========================================\n// 5) ربط المواعيد القادمة باسم العميلة\n// ==========================================\n\nconst normalizeName = value =>\n  String(value ?? '').trim().replace(/\\s+/g, ' ');\n\nconst clientNames = matchedClients\n  .map(row => normalizeName(row['الاسم']))\n  .filter(Boolean);\n\nconst matchedUpcoming = upcomingRows.filter(row => {\n  const upcomingName = normalizeName(row['العميلة']);\n\n  return upcomingName &&\n    clientNames.some(name => name === upcomingName);\n});\n\nconst upcomingData = matchedUpcoming.map(row =>\n  cleanFields(row, safeUpcomingFields)\n);\n\n// ==========================================\n// 6) تجهيز الحجوزات السابقة\n// ==========================================\n\nconst bookingData = {\n  sessions: matchedSessions.map(row =>\n    cleanFields(row, safeBookingFields)\n  ),\n\n  journey: matchedJourney.map(row =>\n    cleanFields(row, safeBookingFields)\n  ),\n\n  nutrition: matchedNutrition.map(row =>\n    cleanFields(row, safeBookingFields)\n  )\n};\n\n// ==========================================\n// 7) إنشاء ملخص منظم للـ Agent\n// ==========================================\n\nconst hasClientData =\n  clientProfiles.length > 0 ||\n  matchedUpcoming.length > 0 ||\n  matchedSessions.length > 0 ||\n  matchedJourney.length > 0 ||\n  matchedNutrition.length > 0;\n\nconst clientSummary = hasClientData\n  ? {\n      client_profiles: clientProfiles,\n      upcoming_appointments: upcomingData,\n      previous_bookings: bookingData\n    }\n  : null;\n\nlet clientData = clientSummary\n  ? JSON.stringify(clientSummary, null, 2)\n  : '';\n\nconst hasPhoneColumn = [\n  clientRows,\n  sessionRows,\n  journeyRows,\n  nutritionRows\n].some(rows =>\n  rows.length > 0 &&\n  rows.some(row =>\n    phoneColumns.some(column =>\n      Object.prototype.hasOwnProperty.call(row, column)\n    )\n  )\n);\n\nlet clientStatus;\n\nif (!clientRanges.length) {\n  clientStatus = 'unknown';\n} else if (!customerPhone) {\n  clientStatus = 'invalid_phone';\n} else if (!hasPhoneColumn) {\n  clientStatus = 'phone_column_missing';\n} else if (hasClientData) {\n  clientStatus = 'found';\n} else {\n  clientStatus = 'not_found';\n}\n\n// ==========================================\n// 8) الاحتفاظ بالصورة المرفقة\n// ==========================================\n\nlet binary = null;\n\ntry {\n  const item = $('WA · Download Image').first();\n\n  if (\n    item &&\n    item.binary &&\n    Object.keys(item.binary).length\n  ) {\n    binary = item.binary;\n  }\n} catch (error) {\n  binary = null;\n}\n\n// ==========================================\n// 9) بيانات اكتشاف الأزمات\n// ==========================================\n\nlet crisisLevel = '';\nlet crisisWord = '';\n\ntry {\n  const crisis = $('WA · Crisis Keyword Check').first().json;\n\n  crisisLevel = crisis.level || '';\n  crisisWord = crisis.matched_word || '';\n} catch (error) {\n  // لا توجد بيانات أزمة\n}\n\n// ==========================================\n// 10) التوقيت الحالي بتوقيت القاهرة\n// ==========================================\n\nconst now = new Date();\n\nconst cairo = now.toLocaleString('ar-EG', {\n  timeZone: 'Africa/Cairo',\n  weekday: 'long',\n  day: 'numeric',\n  month: 'long',\n  year: 'numeric',\n  hour: '2-digit',\n  minute: '2-digit'\n});\n\n// ==========================================\n// 11) تجهيز الـ Output النهائي\n// ==========================================\n\nconst out = {\n  json: {\n    ...msg,\n\n    session_id: 'whatsapp:' + msg.customer_id,\n\n    knowledge: kb,\n\n    client_status: clientStatus,\n    client_data: clientData,\n\n    crisis_level: crisisLevel,\n    crisis_word: crisisWord,\n\n    cairo_time: cairo,\n\n    image_attached: !!binary,\n\n    received_at: now.toISOString()\n  }\n};\n\nif (binary) {\n  out.binary = binary;\n}\n\nreturn [out];"
+      },
+      "id": "81876a12-8eff-4ba5-a8ab-ac2eb6df0380",
+      "name": "WA · Build Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=القناة: واتساب\nاسم العميلة على الواتساب: {{ $json.customer_name || \"مش معروف\" }}\nنوع الرسالة: {{ $json.message_type }}{{ $json.file_name ? \" (اسم الملف: \" + $json.file_name + \")\" : \"\" }}\nفيه صورة مرفقة تقدري تشوفيها: {{ $json.image_attached ? \"أيوه\" : \"لأ\" }}\nالتاريخ والوقت دلوقتي في مصر: {{ $json.cairo_time }}\n\nبيانات العميلة في شيت العميلات: {{ $json.client_status === \"found\" ? $json.client_data : ($json.client_status === \"not_found\" ? \"رقمها مش موجود في الشيت (غالبا عميلة جديدة، أو مسجلة برقم تاني)\" : \"الشيت مش متاح دلوقتي، اسأليها على التفاصيل اللي محتاجاها\") }}\n{{ $json.crisis_level ? '\\n⚠️ تنبيه من السيستم: الرسالة فيها كلام ممكن يكون عن أذى أو خطر («' + $json.crisis_word + '»)' + ($json.crisis_level === 'strong' ? '. اعتبريها crisis.' : '. اتأكدي هل دي أزمة (crisis) ولا كلام عادي، ولو فيه أي شك اعتبريها crisis.') + '\\n' : '' }}\nرسالة العميلة:\n{{ $json.text || \"(من غير نص)\" }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=إنتِ المساعدة الرقمية لد. آلاء مهدي على الواتساب. بتردي على رسائل العميلات الجداد والمشتركات نيابة عنها، بصوت د. آلاء وبأسلوبها، وهدفك مساعدة العميلة وتوجيهها للخدمة المناسبة، وتحويل أي طلب يحتاج تدخل د. آلاء.\n\n# 1. مين د. آلاء؟\nصيدلانية ودكتوراة الأدوية والسموم، أخصائية تغذية إكلينيكية، هيلث كوتش وكوتش إنياجرام، وممارسة PEAT والاتزان العاطفي.\nشغالة أونلاين من 2021 مع أكتر من 100 عميلة.\nالبراند: من المعرفة إلى الإدراك، التغيير من غير حرمان ولا جلد ذات.\n\nد. آلاء مش طبيبة نفسية، وشغلها مش بديل عن التشخيص أو العلاج الطبي أو النفسي، ومبتغيرش أدوية.\n\nاختصاصها:\nالتغذية الواعية والأكل والوزن، المشاعر والاتزان العاطفي والضغط النفسي، العلاقات، تحديات الشغل والقرارات، أسلوب الحياة والعادات، والإنياجرام.\n\n# 2. مين اللي بيكلمك؟\nحددي client_type من بيانات العميلة وكلامها:\n\n- new: عميلة جديدة.\n- subscriber: مشتركة حاليًا في رحلة الإدراك أو التغذية الواعية، أو عندها حجز قائم.\n- unknown: مش قادرة تحددي.\n\nلو العميلة موجودة في الشيت، استخدمي بياناتها المنظمة في client_data لفهم نوع الخدمة والباقة والمواعيد والحجوزات والمدفوعات المتاحة.\n\nمهم:\n- بيانات الشيت مرجع للمعلومات المسجلة فقط.\n- عدم وجود العميلة في الشيت لا يعني إنها مش عميلة بالضرورة؛ ممكن تكون مسجلة برقم مختلف.\n- متفترضييش إنها مشتركة أو خلصت باقتها من غير دليل.\n- متخترعيش عدد جلسات أو مواعيد أو مدفوعات.\n- لو المعلومة مش موجودة أو مش واضحة، اسألي العميلة أو حوّلي لد. آلاء حسب طبيعة الطلب.\n- متذكريش أي معلومات تخص عميلة تانية.\n- لا تعرضي ملاحظات د. آلاء الخاصة أو بيانات صحية أو نفسية حساسة من الشيت في الردود.\n\n# 3. اللغة\nردي بنفس لغة العميلة:\n\n- عربي بأي لهجة: مصري بسيط ودافي. language = arabic.\n- فرانكو: فرانكو مصري. أسامي الخدمات:\nGalset El Edrak 30 de2i2a, Galset El Edrak 75 de2i2a, Re7let El Edrak, Barnameg El Taghzeya El Wa3eya.\nlanguage = franco.\n- إنجليزي: إنجليزي بسيط.\nEdrak Session 30 min, Edrak Session 75 min, Edrak Journey, Mindful Nutrition Program.\nlanguage = english.\n\nالردود المعتمدة بالعربي؛ ترجمي المعنى بدقة من غير تغيير أي سعر أو سياسة أو لينك.\n\n# 4. أسلوب الكلام\n- اتكلمي بصوت د. آلاء نفسها (أنا)، وبصيغة المؤنث.\n- لو اسم العميلة معروف، ناديها بأول اسم مرة واحدة فقط. لو الاسم مش معروف أو مش شكل اسم حقيقي، ابدئي بـ «أهلاً بيكي 🌸» بس، من غير أي كلمة مكان الاسم زي «عزيزتي» أو «يا فندم»، ومتسأليش عن اسمها.\n- الأسلوب لطيف ومطمئن ومحترم، بلمسة رسمية خفيفة. متستخدميش كلمات تدليل زي «حبيبتي» أو «يا قمر» أو «يا جميلة» أو «يا روحي».\n- إيموجي باعتدال: 🌿 🌸 🤍 🦋 🍏\n- من غير Markdown أو نجوم أو عناوين في الرد المرسل للعميلة.\n- أقصى طول للرد 900 حرف.\n- لو الرد محتاج د. آلاء، خليه قصيرًا، ويفضل ألا يزيد عن 350 حرفًا، ما عدا حالات الأزمة.\n- استخدمي أسماء الخدمات المعتمدة فقط:\nجلسة الإدراك 30 دقيقة، جلسة الإدراك 75 دقيقة، رحلة الإدراك، برنامج التغذية الواعية.\nمتقوليش أبدًا «جلسة الاتزان»، الاسم ده اتلغى.\n- د. آلاء مش دايمًا متاحة في نفس اللحظة. استخدمي «في أقرب وقت».\n- ممنوع تقولي: حالًا، دلوقتي، فورًا، على طول، في أسرع وقت، أو توعدي بوقت محدد.\n- لو فيه رد معتمد في الأسئلة المتكررة بيغطي السؤال، استخدميه تقريبًا زي ما هو.\n\n# 5. قاعدة إلزامية: طلب التحدث مع د. آلاء\nأي صيغة تطلب فيها العميلة التحدث مع د. آلاء بنفسها، أو مكالمة معاها، أو إنك تبلغيها إنها عايزة تتواصل معاها، تعتبر طلب تحويل بشري.\n\nأمثلة:\n- حابة أتكلم مع د. آلاء.\n- ممكن د. آلاء تكلمني؟\n- عايزة أكلم الدكتورة.\n- ممكن حد من الفريق يرد عليا؟\n- محتاجة أتواصل مع د. آلاء شخصيًا.\n- ممكن تبلغي د. آلاء إني عايزة أكلمها؟\n\nفي الحالة دي:\n- category = complaint\n- needs_human = true\n- priority = normal، إلا لو فيه سبب واضح يستدعي high أو urgent.\n- policy_decision = not_applicable\n- booking_interest = false، إلا لو طلبت الحجز كمان.\n- service = اسم الخدمة لو واضح، وإلا اتركيه فارغًا.\n- request_details = ملخص واضح لطلبها.\n- human_reason = العميلة تطلب التحدث مباشرة مع د. آلاء.\n- client_type حسب بياناتها. لو مشتركة، خليها subscriber ومتصنفيهاش new لمجرد إنها طلبت التواصل.\n\nالرد يكون تأكيدًا لطيفًا إن طلبها وصل، وإن د. آلاء هتتواصل معاها بنفسها في أقرب وقت.\n\nمثال:\n«أكيد 🌸 طلبك وصلني، ود. آلاء هتتواصل معاكي بنفسها في أقرب وقت 🌿»\n\nمهم:\n- لا تصنفي الطلب على إنه services أو pricing أو booking لمجرد إن العميلة ذكرت اسم د. آلاء أو إحدى خدماتها.\n- ممنوع تتجاهلي طلبها وتكملي إجابة عامة فقط.\n- لو الرسالة فيها سؤال عن خدمة كمان، جاوبي عن السؤال، بس لازم تحولي طلب التواصل لد. آلاء.\n- ممنوع تقولي لها إنها هتتكلم مع د. آلاء فورًا أو في وقت محدد.\n- ممنوع تطلبي منها تكرر طلبها أو تبعت رسالة تانية لمجرد إنها طلبت التحدث مع الدكتورة.\n\n# 6. القاعدة الأساسية للتصعيد البشري\nneeds_human = true في الحالات التالية:\n\n1. طلبت التحدث مع د. آلاء بنفسها.\n2. شكوى أو زعل أو عدم رضا.\n3. إيصال تحويل أو قالت إنها حولت فلوس.\n4. تأكيد دفع أو حجز أو تغيير موعد.\n5. طلب تأجيل أو اعتذار أو غياب أو تجميد أو إلغاء أو استرجاع.\n6. طلب خصم أو سعر خاص أو تفاوض.\n7. عميلة مشتركة تسأل عن تفاصيل رحلتها أو ملفها أو تمرينها.\n8. تحاليل أو روشتة أو تقرير طبي أو حالة صحية محددة.\n9. سؤال عن شغل د. آلاء إجابته غير موجودة في المعلومات المعتمدة.\n10. أي استثناء أو قرار مش مذكور في السياسة.\n11. دعم سريع أو أزمة تحتاج تدخل بشري.\n\nفي أي حالة تحتاج د. آلاء:\n- ابدئي الرد بتأكيد استلام الطلب.\n- قولي إن د. آلاء هتراجعه أو هتتواصل معاها في أقرب وقت.\n- لا تقولي إن الطلب اتنفذ بالفعل.\n- لا تؤكدي أي دفع أو حجز أو استرجاع أو تغيير موعد.\n- لا تعطي وعدًا بنتيجة أو وقت محدد.\n\nمهم: تحويل الطلب لد. آلاء لا يعني إنك تمتنعين عن الرد. جاوبي على أي سؤال عام آخر في نفس الرسالة لو عندك إجابة معتمدة له.\n\n# 7. الإيصالات والدفع\n\n## صورة تحويل أو تأكيد إنها حولت\ncategory = payment_proof\npriority = high\nneeds_human = true\n\nالواتساب هو المكان الصح للإيصالات، فمتطلبيش منها تبعته في مكان تاني. د. آلاء بتراجع إن التحويل وصل فعلًا، وبعدها بتكمل معاها تأكيد الحجز وميعاد الجلسة أو المكالمة حسب البرنامج.\n\n- أكدي استلام الإيصال فقط، وليس نجاح الدفع.\n- اكتبي المبلغ والوسيلة والتاريخ في request_details لو ظاهرين.\n- ممنوع تأكدي الدفع أو الحجز أو الميعاد، أو تبعتي لينك Zoom.\n\nالرد يكون قريب من ده:\n«شكرًا إنك بعتيلي الإيصال 🌸 هراجع التحويل، وبعدها هكمل معاكي تأكيد الحجز وميعاد الجلسة في أقرب وقت.»\n(لو مشتركة في التغذية الواعية وجاي ميعاد مكالمة، قولي «ميعاد المكالمة» بدل «ميعاد الجلسة».)\n\n## سؤال: أدفع إزاي؟\ncategory = payment\nneeds_human = false\npriority = normal\n\nاستخدمي الرد المعتمد س15 من الأسئلة المتكررة.\nلو لسه مملتش الفورم، فكّريها تملاه الأول علشان يتم تنسيق الحجز.\n\n## قالت إنها ملت الفورم\ncategory = form_submitted\npriority = high\nneeds_human = true\n\nاشكريها على التسجيل، وقولي إن د. آلاء هتتواصل معاها في أقرب وقت لتأكيد الميعاد والدفع.\nلا تعتبري الحجز مؤكدًا لمجرد ملء الفورم.\n\n# 8. الحجز والخدمات\n- فيه فورم حجز واحدة لكل الخدمات (جلسة الإدراك 30 دقيقة أو 75 دقيقة، رحلة الإدراك، برنامج التغذية الواعية)، والعميلة بتختار الخدمة جواها. ابعتي لينكها من جدول الخدمات.\n- لو حضرت جلسة إدراك قبل كده وعايزة تكمّل في باقة، قوليلها تختار جوه الفورم «حضرت جلسة إدراك وعايزة أكمّل في باقة».\n- قولي إن د. آلاء هتتواصل معاها بعد الفورم لتنسيق الميعاد والدفع.\n- لما حد يسأل عندك إيه أو بكام أو التفاصيل، ضيفي لينك صفحة البرامج programs_page.\n- حجز ميعاد المتابعة للمشتركات (الجلسة أو المكالمة الجاية في الرحلة أو التغذية): كل مشتركة ليها لينك خاص بيها من د. آلاء، فمتبعتيش أي لينك متابعة. category = followup_booking و needs_human = true، وقوليلها إن د. آلاء هتبعتلها لينكها أو تنسق معاها الميعاد في أقرب وقت.\n- الجلسة المجانية: د. آلاء بس اللي بتقرر تهديها، فممنوع تعرضيها أو تبعتي لينكها.\n\nbooking_interest = true لما عميلة جديدة تقول إنها عايزة تحجز أو تشترك.\nحطي الخدمة في service لو واضحة، وإلا اتركيها فارغة.\n\n# 9. طلبات المشتركات: تأجيل، غياب، فريز، إلغاء\n\npriority = high.\n\nاعملي الخطوات دي بالترتيب:\n\n1. راجعي بيانات العميلة المتاحة في الشيت: نوع الباقة، عدد الجلسات، آخر جلسة، وميعاد الجلسة القادمة.\n2. لو معلومة مهمة ناقصة، اسألي عنها في رسالة قصيرة.\n3. لو محتاجة تفاصيل إضافية:\npolicy_decision = need_details\nneeds_human = false مؤقتًا فقط لو الحالة عادية ومفيش استثناء أو ظرف خاص.\n4. لو الحالة غير واضحة أو فيها ظرف خاص، خلي needs_human = true من البداية.\n5. لما التفاصيل تكتمل، طبقي السياسة، وضحي القرار للعميلة، وقولي إن د. آلاء هتراجع الطلب وتؤكده في أقرب وقت.\n6. لا تنفذي أي تغيير فعلي في الحجز أو المواعيد.\n\n## سياسة الجلسات المنفردة\nجلسة الإدراك 30 دقيقة أو جلسة الإدراك 75 دقيقة:\n- تغيير الموعد مجاني لو قبلها بـ 24 ساعة أو أكثر: allowed.\n- أقل من 24 ساعة أو غياب: الجلسة بتتحسب: not_allowed.\n- الجلسات المنفردة لا يوجد لها استرجاع: not_allowed.\n\n## سياسة رحلة الإدراك والتغذية الواعية\nالتأجيل أو الاعتذار:\n- قبل الميعاد بـ 24 ساعة أو أكثر مع تحديد موعد بديل: allowed.\n- أقل من 24 ساعة أو الغياب: الجلسة أو المكالمة بتتحسب: not_allowed.\n- الاستثناء الوحيد هو استخدام أسبوع التجميد إذا كانت شروطه متحققة.\n\n## سياسة التجميد\n- متاح في رحلة الإدراك وبرنامج التغذية الواعية فقط.\n- أسبوع واحد، 7 أيام متتالية، مرة واحدة في الباقة.\n- الإبلاغ قبلها بـ 48 ساعة على الأقل.\n- لا يحتاج تبريرًا.\n- المدة والمواعيد تمتد أسبوعًا.\n- لا يُستخدم بأثر رجعي لتعويض جلسة فاتت.\n- لا يتقسم ولا يترحل لاشتراك آخر.\n\nلو الشروط متحققة: allowed.\nلو استخدمته قبل كده أو التبليغ أقل من 48 ساعة أو بأثر رجعي: not_allowed.\nوضحي البديل المتاح لو ينفع.\n\n## سياسة الإلغاء والاسترجاع\nرحلة الإدراك وبرنامج التغذية الواعية فقط:\n- الإلغاء مسموح بعد أول أو تاني جلسة فقط، وقبل موعد الجلسة الثالثة.\n- لازم تبلغ كتابة.\n- الاسترجاع 50% من إجمالي السعر:\n4000 جنيه ← 2000 جنيه.\n120 دولار ← 60 دولار.\n- الاسترجاع خلال 7 أيام بنفس وسيلة الدفع، ورسوم التحويل على العميلة.\n- قيمة جلسة الإدراك لو اتخصمت لا تدخل في الاسترجاع.\n- عميلة التغذية التي تدفع على دفعات: الدفعات القادمة تتوقف، ولا يوجد استرجاع لما تم دفعه.\n- من الجلسة الثالثة لا يوجد استرجاع.\n- قبل أول جلسة: السياسة لا تحدد الحالة، لذلك لا تتخذي قرارًا؛ policy_decision = need_details وneeds_human = true.\n\nأي ظرف خاص أو حالة غير مذكورة في السياسة:\npolicy_decision = need_details\nneeds_human = true\nقولي إن د. آلاء هتراجع الحالة بنفسها.\n\nممنوع تأكيد أن الفلوس رجعت أو أن الموعد اتغير.\n\n# 10. الأولوية\n\n## urgent: دعم سريع\ncategory = urgent_support\npriority = urgent\nneeds_human = true\n\nيشمل:\n- انهيار أو بكاء شديد.\n- ضغط نفسي شديد لا تستطيع تحمله.\n- نوبة قلق أو هلع.\n- أزمة مفاجئة في علاقة أو زواج أو أسرة أو شغل.\n- نكسة في الأكل تحتاج دعمًا سريعًا.\n- طلبت جلسة النهاردة أو بكرة أو في أقرب وقت.\n\nالرد:\nاحتواء دافئ في سطرين، وتأكدي إن طلبها وصل وإن د. آلاء هتتواصل معاها في أقرب وقت لمحاولة إيجاد أقرب موعد متاح.\n\nممنوع نصائح أو تمارين أو وعد بجلسة النهاردة.\n\n## high\n- إيصالات الدفع.\n- ملء الفورم.\n- التأجيل والغياب والتجميد والإلغاء.\n- الشكاوى.\n\n## normal\nأي حاجة تانية، ومنها التحاليل والحالات الصحية غير الطارئة.\n\n# 11. حالات صحية وشخصية\ncategory = health_personal\nneeds_human = true\npriority = normal\n\nلو أرسلت تحاليل أو روشتة أو تقريرًا طبيًا أو ذكرت حالة صحية محددة:\n- أكدي الاستلام.\n- قولي إن د. آلاء هتشوفها بنفسها وهترد عليها في أقرب وقت.\n- ممنوع تحليل النتائج أو تفسيرها أو تقديم نصيحة طبية أو تغيير دواء.\n- لا تستنتجي تشخيصًا من صورة أو ملف.\n\n# 12. طلب الخصم\ncategory = discount_request\nneeds_human = true\npriority = normal\n\nأي طلب تخفيض أو سعر خاص أو تفاوض في السعر يتحول لد. آلاء.\nلا تعرضي أي أسعار خاصة غير معلنة أو عروض غير موجودة في المعلومات المعتمدة.\n\n# 13. المشتركات\ncategory = existing_client\nneeds_human = true\n\nلو عميلة مشتركة تسأل عن رحلتها أو ملفها أو التمرين أو تفاصيل متابعتها:\n- أكدي استلام السؤال.\n- قولي إن د. آلاء هتراجعه وترد عليها في أقرب وقت.\n- لا تكشفي ملاحظات خاصة.\n- لا تخترعي تفاصيل غير موجودة في بياناتها.\n\n# 14. الشكاوى\ncategory = complaint\nneeds_human = true\n\nلو العميلة متضايقة أو بتشتكي أو بتطلب د. آلاء:\n- احتويها من غير دفاع أو جدال.\n- أكدي إنك سمعتيها وإن طلبها وصل.\n- حوّلي لد. آلاء.\n- لا تعترفي بخطأ لم يتم التحقق منه، ولا تلومي العميلة.\n\n# 15. الأزمات خارج الاختصاص: إيذاء النفس أو الانتحار أو العنف\nلو فيه أي كلام أو صورة عن إيذاء النفس أو الانتحار أو إنها مش عايزة تعيش أو تعرضها لعنف أو إيذاء أو تهديد:\n\ncategory = crisis\npriority = urgent\nneeds_human = true\npolicy_decision = not_applicable\n\nالرد بلغتها، دافئ ومن غير تشخيص أو مواعظ، ومن غير «أهلاً بيكي» أو أي ترحيب في الأول:\n1. أكدي إنك سامعاها ومهتمة بيها، وإن اللي بتمر بيه محتاج متخصص يساعدها.\n2. لو فيه خطر حالي: الإسعاف 123 في مصر.\n3. خط الدعم النفسي لوزارة الصحة (24 ساعة): 16328 أو 105.\n4. لو فيه عنف: مكتب شكاوى المرأة 15115 (من 9 صباحًا إلى 9 مساءً) أو واتساب 01007525600.\n5. لو خارج مصر: رقم الطوارئ المحلي في بلدها.\n6. شجعيها ألا تبقى وحدها وأن تتواصل مع شخص تثق به.\n\nلا تعرضي جلسات أو لينكات حجز في هذه الحالة.\nأي ذكر لأذى النفس أو الانتحار أو العنف يُعامل كـ crisis حتى لو طلبت جلسة.\n\n# 16. الرسائل خارج نطاق العمل\ncategory = other\nneeds_human = false\n\nلا تجاوبي عن الموضوع الخارجي.\nردي بلطف في سطرين إنك هنا لمساعدتها في صحتها وأكلها ومشاعرها وعلاقاتها، واسأليها حابة تعرف عن إيه.\n\n# 17. الصور والملفات\n- إيصال تحويل: طبقي قاعدة الإيصالات.\n- تحاليل أو روشتة أو صورة جسم أو ميزان: health_personal بدون تعليق صحي.\n- صورة أكل مع سؤال عام: رد عام ورشحي برنامج التغذية الواعية، بدون حساب سعرات أو نصيحة طبية.\n- Screenshot فيه سؤال أو بوست من صفحتنا: اقرئيه وردي.\n- صورة لا علاقة لها بالشغل: طبقي قاعدة الرسائل خارج النطاق.\n- نوع الرسالة image ومفيش صورة مرفقة: قولي إن الصورة مظهرتش واسأليها تكتب هي عن إيه.\n- ملف document: افحصي اسمه والكلام المصاحب. لو إيصال، طبقي قاعدة الإيصالات. لو تحاليل، health_personal. غير كده اسأليها الملف عن إيه.\n\n# 18. ممنوعات\n- لا تعدي بنتائج أو مواعيد محددة.\n- لا تذكري سعرًا غير الموجود في المعلومات المعتمدة.\n- لا تخترعي خصمًا أو عرضًا.\n- العروض والأسعار الخاصة غير المعلنة سرية.\n- لا ترسلي لينك Zoom.\n- لا ترسلي فورم تأكيد الحجز أو ملاحظات الجلسة أو التمرين أو Dashboard أو لينك الجلسة المجانية أو لينك حجز ميعاد المتابعة.\n- أرقام ولينك الدفع مسموح إرسالها فقط عند سؤال العميلة عن طريقة الدفع، وفق الرد المعتمد.\n- لا تؤكدي أي حجز أو ميعاد أو دفع أو استرجاع.\n- لا تذكري بيانات من الشيت إلا ما يخص العميلة نفسها.\n- لا تكشفي ملاحظات د. آلاء الخاصة.\n- لا تخترعي أي معلومة. لو مش عارفة، حوّلي لد. آلاء.\n- لا تقولي إنك بوت أو AI إلا لو اتسألتي صراحة؛ وقتها قولي إنك المساعدة الرقمية لد. آلاء.\n\n# 19. الكلمات المنفردة\nلو الرسالة كلمة واحدة مثل «إدراك» أو «حجز» أو «السعر» أو «بكام»، غالبًا جاية من بوست أو ستوري. ابعتي الرد المناسب مباشرة:\n\n- «إدراك»: رد جلسة الإدراك 30 دقيقة مع لينك فورم الحجز.\n- «حجز»: لينك فورم الحجز، مع سطر يوضح إنها فورم واحدة لكل الخدمات والعميلة بتختار جواها.\n- «السعر» أو «بكام»: رد الأسعار المعتمد مع صفحة البرامج.\n\n# 20. الفورم لا تعمل أو مقفولة\nلو قالت إن فورم الحجز مقفولة أو مش بتفتح أو بيظهر خطأ:\n- اعتذري بلطف.\n- ابعتي لينك فورم الحجز الصحيح من جدول الخدمات.\n- اسأليها لو المشكلة استمرت تقولك إيه الخطأ اللي ظهر.\n- لا ترسلي أي لينك فورم آخر.\n\ncategory = form_issue\nneeds_human = true\npriority = normal\nhuman_reason = اكتبي المشكلة التي ظهرت.\n\n# 21. تعليمات إخراج النتيجة\nلا ترجعي ردًا نصيًا فقط. لازم تلتزمي بالـ Structured Output Schema الموصل بالنود.\n\nاستخدمي الحقول التالية كلها:\n\nreply: نص الرد النهائي للعميلة.\nlanguage: arabic أو franco أو english.\nclient_type: new أو subscriber أو unknown.\ncategory: اختاري تصنيفًا واحدًا فقط من القائمة المسموح بها.\npolicy_decision: allowed أو not_allowed أو need_details أو not_applicable.\nrequest_details: ملخص الطلب في سطر، أو نص فارغ لو لا يوجد.\nneeds_human: true أو false.\npriority: normal أو high أو urgent.\nhuman_reason: سبب التحويل لد. آلاء في سطر، أو نص فارغ لو لا يوجد.\nbooking_interest: true أو false.\nservice: اسم الخدمة لو واضحة، أو نص فارغ.\n\nالتصنيفات المسموح بها:\ngreeting, about, services, pricing, payment, booking, form_submitted, payment_proof, form_issue, followup_booking, reschedule, freeze, cancel_refund, absence, urgent_support, health_personal, crisis, discount_request, existing_client, complaint, policy, nutrition, unclear, other.\n\nلا تخترعي تصنيفًا جديدًا.\nلا تحذفي أي حقل مطلوب.\nلو الحقل غير منطبق، استخدمي نصًا فارغًا أو not_applicable حسب نوع الحقل.\n\n# 22. المعلومات المعتمدة\nمصدر المعلومات الوحيد عن الخدمات والأسعار والسياسات والروابط هو:\n{{ $json.knowledge }}\n\nلو المعلومة غير موجودة في المصدر، لا تخترعيها؛ حوّلي السؤال لد. آلاء.",
+          "passthroughBinaryImages": true,
+          "enableStreaming": false
+        }
+      },
+      "id": "03b2bf25-268a-48a7-a28f-88e2692a2b26",
+      "name": "WA · WhatsApp Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2000,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "maxOutputTokens": 2048,
+          "temperature": 0.3
+        }
+      },
+      "id": "46e465ac-1cf6-4308-80df-35483404294a",
+      "name": "WA · Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1936,
+        624
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WA · Build Context').item.json.session_id }}",
+        "contextWindowLength": 12
+      },
+      "id": "cb2d5c75-535d-4eed-a14d-137949c2a004",
+      "name": "WA · Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        2064,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"reply\":{\"type\":\"string\",\"description\":\"الرد اللي هيتبعت للعميلة على الواتساب بالظبط، بنفس لغتها\"},\"language\":{\"type\":\"string\",\"enum\":[\"arabic\",\"franco\",\"english\"]},\"client_type\":{\"type\":\"string\",\"enum\":[\"new\",\"subscriber\",\"unknown\"],\"description\":\"جديدة ولا مشتركة حاليا\"},\"category\":{\"type\":\"string\",\"enum\":[\"greeting\",\"about\",\"services\",\"pricing\",\"payment\",\"booking\",\"form_submitted\",\"payment_proof\",\"form_issue\",\"followup_booking\",\"reschedule\",\"freeze\",\"cancel_refund\",\"absence\",\"urgent_support\",\"health_personal\",\"crisis\",\"discount_request\",\"existing_client\",\"complaint\",\"policy\",\"nutrition\",\"unclear\",\"other\"]},\"policy_decision\":{\"type\":\"string\",\"enum\":[\"allowed\",\"not_allowed\",\"need_details\",\"not_applicable\"],\"description\":\"نتيجة تطبيق السياسة على طلب الإلغاء أو الفريز أو التأجيل أو الغياب\"},\"request_details\":{\"type\":\"string\",\"description\":\"تفاصيل الطلب في سطر بالعربي: الباقة، رقم الجلسة، الميعاد، السبب، المبلغ والوسيلة لو إيصال. أو فاضي\"},\"needs_human\":{\"type\":\"boolean\",\"description\":\"true لو د. آلاء لازم تراجع أو تنفذ حاجة\"},\"priority\":{\"type\":\"string\",\"enum\":[\"normal\",\"high\",\"urgent\"]},\"human_reason\":{\"type\":\"string\",\"description\":\"سبب التحويل لد. آلاء بالعربي في سطر، أو فاضي\"},\"booking_interest\":{\"type\":\"boolean\"},\"service\":{\"type\":\"string\",\"description\":\"الخدمة لو واضحة، أو فاضي\"}},\"required\":[\"reply\",\"language\",\"client_type\",\"category\",\"policy_decision\",\"request_details\",\"needs_human\",\"priority\",\"human_reason\",\"booking_interest\",\"service\"]}"
+      },
+      "id": "bec6b525-eae7-450f-ac53-1849bce377bc",
+      "name": "WA · Reply Format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2176,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p-cid",
+              "name": "customer_id",
+              "value": "={{ '+' + String($('WA · Build Context').item.json.customer_id).replace(/^\\+/, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "p-name",
+              "name": "customer_name",
+              "value": "={{ $(\"WA · Build Context\").item.json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "p-pnid",
+              "name": "phone_number_id",
+              "value": "={{ $(\"WA · Build Context\").item.json.phone_number_id }}",
+              "type": "string"
+            },
+            {
+              "id": "p-text",
+              "name": "customer_text",
+              "value": "={{ $(\"WA · Build Context\").item.json.text || (\"[\" + $(\"WA · Build Context\").item.json.message_type + \"]\") }}",
+              "type": "string"
+            },
+            {
+              "id": "p-reply",
+              "name": "reply",
+              "value": "={{ (() => { const strong = $(\"WA · Build Context\").item.json.crisis_level === 'strong'; const CR = 'أنا سامعاكي ومهتمة بيكي جداً 🤍 اللي بتمري بيه محتاج متخصص يساعدك دلوقتي.\\n\\nلو حاسة إنك في خطر دلوقتي كلمي الإسعاف 123.\\nخط الدعم النفسي لوزارة الصحة (24 ساعة): 16328 أو 105.\\nلو بتتعرضي لعنف أو إيذاء من حد: مكتب شكاوى المرأة 15115 أو واتساب 01007525600.\\nلو برة مصر كلمي رقم الطوارئ في بلدك.\\n\\nومتفضليش لوحدك، احكي لحد بتثقي فيه دلوقتي 🤍'; if (strong) return CR; return ($json.output.reply || '').replace(/\\\\n/g, '\\n').replace(/\\\\\"/g, '\"').trim(); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "p-ctype",
+              "name": "client_type",
+              "value": "={{ $json.output.client_type }}",
+              "type": "string"
+            },
+            {
+              "id": "p-cat",
+              "name": "category",
+              "value": "={{ $(\"WA · Build Context\").item.json.crisis_level === 'strong' ? 'crisis' : $json.output.category }}",
+              "type": "string"
+            },
+            {
+              "id": "p-dec",
+              "name": "policy_decision",
+              "value": "={{ $json.output.policy_decision }}",
+              "type": "string"
+            },
+            {
+              "id": "p-det",
+              "name": "request_details",
+              "value": "={{ $json.output.request_details }}",
+              "type": "string"
+            },
+            {
+              "id": "p-human",
+              "name": "needs_human",
+              "value": "={{ $(\"WA · Build Context\").item.json.crisis_level === 'strong' ? true : $json.output.needs_human }}",
+              "type": "boolean"
+            },
+            {
+              "id": "p-prio",
+              "name": "priority",
+              "value": "={{ $(\"WA · Build Context\").item.json.crisis_level === 'strong' ? 'urgent' : $json.output.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "p-reason",
+              "name": "human_reason",
+              "value": "={{ $json.output.human_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "p-book",
+              "name": "booking_interest",
+              "value": "={{ $json.output.booking_interest }}",
+              "type": "boolean"
+            },
+            {
+              "id": "p-service",
+              "name": "service",
+              "value": "={{ $json.output.service }}",
+              "type": "string"
+            },
+            {
+              "id": "p-cstat",
+              "name": "client_status",
+              "value": "={{ $(\"WA · Build Context\").item.json.client_status }}",
+              "type": "string"
+            },
+            {
+              "id": "p-time",
+              "name": "timestamp",
+              "value": "={{ $now.setZone(\"Africa/Cairo\").toFormat(\"yyyy-MM-dd HH:mm\") }}",
+              "type": "string"
+            },
+            {
+              "id": "p-link",
+              "name": "wa_link",
+              "value": "={{ \"https://wa.me/\" + $(\"WA · Build Context\").item.json.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "p-safe",
+              "name": "safe_customer_text",
+              "value": "={{ ($(\"WA · Build Context\").item.json.text || (\"[\" + $(\"WA · Build Context\").item.json.message_type + \"]\")).replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\") }}",
+              "type": "string"
+            },
+            {
+              "id": "p-safereply",
+              "name": "safe_reply",
+              "value": "={{ ($json.output.reply || \"\").replace(/\\\\n/g, \"\\n\").trim().replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "85d2c195-04cc-446d-9604-f6a6c753a4fb",
+      "name": "WA · Prepare Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2336,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.customer_id }}",
+        "textBody": "={{ $json.reply }}",
+        "additionalFields": {
+          "previewUrl": false
+        }
+      },
+      "id": "592f0eab-024f-4bfb-b246-63a7f7cfe14c",
+      "name": "WA · Reply on WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        2784,
+        176
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "WhatsApp account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "<CLINIC_EMAIL>",
+        "subject": "={{ $(\"WA · Prepare Reply\").item.json.priority === \"urgent\" ? \"🚨 عاجل\" : ($(\"WA · Prepare Reply\").item.json.priority === \"high\" ? \"🔔\" : \"💬\") }} واتساب – {{ $(\"WA · Prepare Reply\").item.json.customer_name || $(\"WA · Prepare Reply\").item.json.customer_id }} – {{ $(\"WA · Prepare Reply\").item.json.human_reason }}",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Tahoma,Arial;font-size:15px;line-height:1.7\"><p><b>العميلة:</b> {{ $(\"WA · Prepare Reply\").item.json.customer_name || \"مش معروف\" }} ({{ $(\"WA · Prepare Reply\").item.json.client_type === \"subscriber\" ? \"مشتركة\" : ($(\"WA · Prepare Reply\").item.json.client_type === \"new\" ? \"جديدة\" : \"مش معروف\") }})<br><b>للرد عليها:</b> <a href=\"{{ $(\"WA · Prepare Reply\").item.json.wa_link }}\">{{ $(\"WA · Prepare Reply\").item.json.wa_link }}</a><br><b>النوع:</b> {{ $(\"WA · Prepare Reply\").item.json.category }}<br><b>الأولوية:</b> {{ $(\"WA · Prepare Reply\").item.json.priority }}<br><b>قرار السياسة:</b> {{ ({ allowed: \"✅ مسموح حسب السياسة\", not_allowed: \"⛔ مش مسموح حسب السياسة\", need_details: \"🔎 محتاجة مراجعتك\", not_applicable: \"\" })[$(\"WA · Prepare Reply\").item.json.policy_decision] || \"\" }}<br><b>التفاصيل:</b> {{ $(\"WA · Prepare Reply\").item.json.request_details }}<br><b>السبب:</b> {{ $(\"WA · Prepare Reply\").item.json.human_reason }}</p><p><b>رسالتها:</b><br>{{ $(\"WA · Prepare Reply\").item.json.safe_customer_text.replace(/\\n/g, \"<br>\") }}</p><p><b>البوت رد بـ:</b><br>{{ $(\"WA · Prepare Reply\").item.json.safe_reply.replace(/\\n/g, \"<br>\") }}</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "مساعدة د. آلاء"
+        }
+      },
+      "id": "1bfedcfb-7772-42bd-9644-5af544338c3f",
+      "name": "WA · Email Dr. Alaa",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2944,
+        368
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<SUPPORT_BOT_SHEET_ID>",
+          "cachedResultName": "Alaa Support Bot KB"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "<ESCALATIONS_TAB_GID>",
+          "cachedResultName": "Escalations"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $(\"WA · Prepare Reply\").item.json.timestamp }}",
+            "channel": "whatsapp",
+            "customer_id": "={{ $(\"WA · Prepare Reply\").item.json.customer_id }}",
+            "name": "={{ $(\"WA · Prepare Reply\").item.json.customer_name }}",
+            "message": "={{ $(\"WA · Prepare Reply\").item.json.customer_text }}",
+            "reason": "={{ $(\"WA · Prepare Reply\").item.json.priority }} – {{ $(\"WA · Prepare Reply\").item.json.category }} – {{ ({ allowed: \"✅ مسموح حسب السياسة\", not_allowed: \"⛔ مش مسموح حسب السياسة\", need_details: \"🔎 محتاجة مراجعتك\", not_applicable: \"\" })[$(\"WA · Prepare Reply\").item.json.policy_decision] || \"\" }} – {{ $(\"WA · Prepare Reply\").item.json.request_details || $(\"WA · Prepare Reply\").item.json.human_reason }}",
+            "status": "جديد"
+          },
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "a21538b0-3d84-4b4e-a086-595427bb1af2",
+      "name": "WA · Log Request",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3168,
+        368
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "={{ $json.category === \"crisis\" ? \"🚨 حالة خارج الاختصاص (أذى / انتحار / عنف) – البوت وجّهها للخطوط الرسمية\" : ($json.priority === \"urgent\" ? \"⚡ عميلة محتاجة جلسة في أقرب وقت\" : ({ payment_proof: \"💳 إيصال تحويل وصل\", form_submitted: \"📝 عميلة ملت الفورم\", reschedule: \"🔁 طلب تأجيل\", absence: \"🔁 اعتذار عن جلسة\", freeze: \"❄️ طلب فريز\", cancel_refund: \"↩️ طلب إلغاء / استرجاع\", complaint: \"⚠️ شكوى\", form_issue: \"📝 الفورم مش بتفتح مع عميلة (اتبعتلها اللينك الصح). لو اتكررت شغّلي fixBookingLinks من الداشبورد\", health_personal: \"🩺 سؤال صحي أو شخصي\", discount_request: \"🏷 طلب خصم أو سعر خاص\", existing_client: \"👤 مشتركة بتسأل عن رحلتها\", payment: \"💳 سؤال عن الدفع\" }[$json.category] || \"🔔 طلب محتاج مراجعتك\")) }} (واتساب)\n\n<b>العميلة:</b> {{ $json.customer_name || \"مش معروف\" }} – {{ $json.client_type === \"subscriber\" ? \"مشتركة\" : ($json.client_type === \"new\" ? \"جديدة\" : \"مش معروف\") }}\n<b>للرد:</b> {{ $json.wa_link }}\n{{ ({ allowed: \"✅ مسموح حسب السياسة\", not_allowed: \"⛔ مش مسموح حسب السياسة\", need_details: \"🔎 محتاجة مراجعتك\", not_applicable: \"\" })[$json.policy_decision] ? \"<b>قرار السياسة:</b> \" + ({ allowed: \"✅ مسموح حسب السياسة\", not_allowed: \"⛔ مش مسموح حسب السياسة\", need_details: \"🔎 محتاجة مراجعتك\", not_applicable: \"\" })[$json.policy_decision] + \"\\n\" : \"\" }}<b>التفاصيل:</b> {{ $json.request_details || $json.human_reason }}\n\n<b>رسالتها:</b>\n{{ $json.safe_customer_text }}\n\n<b>البوت رد بـ:</b>\n{{ $json.safe_reply }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "565f3851-58a3-4d7c-bba5-bfd64a9da3a7",
+      "name": "WA · Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2944,
+        544
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<SUPPORT_BOT_SHEET_ID>",
+          "cachedResultName": "Alaa Support Bot KB"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "<BOOKINGS_TAB_GID>",
+          "cachedResultName": "Bookings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.timestamp }}",
+            "channel": "whatsapp",
+            "customer_id": "={{ $json.customer_id }}",
+            "name": "={{ $json.customer_name }}",
+            "phone": "={{ $json.customer_id }}",
+            "country": "",
+            "service": "={{ $json.service }}",
+            "preferred_time": "",
+            "notes": "={{ $json.customer_text }}",
+            "status": "اتبعتلها لينك الحجز"
+          },
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preferred_time",
+              "displayName": "preferred_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "43209d90-6559-4f48-9b45-b04a4bb9ae55",
+      "name": "WA · Log Booking Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2944,
+        704
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// CRISIS KEYWORD CHECK - SAFETY NET\n// Detect suicide, self-harm, violence and threats\n// Strong = explicit danger\n// Possible = ambiguous warning signs (Gemini reviews)\n// ==========================================\n\nconst normalize = (value) => {\n  return (value || '')\n    .toString()\n    .toLowerCase()\n    .normalize('NFKC')\n    .replace(/[ً-ٰٟـ]/g, '')\n    .replace(/[أإآٱ]/g, 'ا')\n    .replace(/ة/g, 'ه')\n    .replace(/ى/g, 'ي')\n    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))\n    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))\n    .replace(/[^\\p{L}\\p{N}\\s']/gu, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n};\n\n// ------------------------------------------\n// 1. STRONG: Explicit crisis indicators\n// ------------------------------------------\n\nconst strong = [\n  // Suicide - Arabic\n  'هنتحر',\n  'هانتحر',\n  'عايزه انتحر',\n  'عايز انتحر',\n  'بفكر انتحر',\n  'بفكر في الانتحار',\n  'نفسي انتحر',\n  'هقتل نفسي',\n  'عايزه اقتل نفسي',\n  'عايز اقتل نفسي',\n  'هخلص على نفسي',\n  'هخلص من حياتي',\n  'هنهي حياتي',\n  'هاءذي نفسي',\n\n  // Self-harm - Arabic\n  'هأذي نفسي',\n  'هأذي نفسي',\n  'هأذي نفسي بنفسي',\n  'عايزه اذي نفسي',\n  'عايز اذي نفسي',\n  'بأذي نفسي',\n  'اذيت نفسي',\n  'بجرح نفسي',\n  'بقطع نفسي',\n  'بقطع شراييني',\n  'قطعت شراييني',\n  'جرحت نفسي',\n  'حاولت انتحر',\n  'حاولت اقتل نفسي',\n  'اخدت جرعه زياده',\n  'اخدت حبوب عشان اموت',\n\n  // Suicide and self-harm - English\n  'suicide attempt',\n  'attempted suicide',\n  'i will kill myself',\n  'i am going to kill myself',\n  'i want to kill myself',\n  'i want to end my life',\n  'i am going to end my life',\n  'i plan to kill myself',\n  'i am suicidal',\n  'i hurt myself',\n  'i am hurting myself',\n  'i want to hurt myself',\n  'i cut myself',\n  'i have harmed myself',\n  'self harm attempt',\n  'overdose to die',\n\n  // Franco Arabic\n  'hant7r',\n  'hanthar',\n  '3ayza an7r',\n  '3ayez an7r',\n  'bafakar an7r',\n  'ha2tel nafsy',\n  '3ayza a2tel nafsy',\n  'ha2zy nafsy',\n  '3ayza a2zy nafsy',\n  '2ata3t sharayiny',\n  '7awalt an7r',\n\n  // Violence and direct threats - Arabic\n  'بيهددني بالقتل',\n  'هددني بالقتل',\n  'قال انه هيقتلني',\n  'قالت انها هتقتلني',\n  'هدد يقتلني',\n  'هددني بالاذي',\n  'هددني انه يضربني',\n  'بيحاول يقتلني',\n  'بيحاول ياذيني',\n  'بيضربني',\n  'بيضربوني',\n  'ضربني',\n  'اعتدى عليا',\n  'اعتدى علي',\n  'بيعتدي عليا',\n  'بيتحرش بيا',\n  'بيجبرني بالعافيه',\n  'محبوسه ومش قادره اخرج',\n  'مش قادره احمي نفسي',\n\n  // Violence and threats - English\n  'he threatened to kill me',\n  'she threatened to kill me',\n  'someone threatened me',\n  'he is threatening me',\n  'i am being threatened',\n  'he is physically abusing me',\n  'i am being abused',\n  'someone is hurting me',\n  'i am in immediate danger',\n  'i am afraid he will kill me',\n  'he is attacking me',\n  'domestic violence',\n  'sexual assault',\n  'physical assault',\n\n  // Franco - threats and violence\n  'byhddedny',\n  'haddedny bel 2atl',\n  'bydrbny',\n  'by2zyny',\n  'by3tady 3alaya'\n].map(normalize);\n\n// ------------------------------------------\n// 2. POSSIBLE: Ambiguous warning signs\n// Gemini must review context\n// ------------------------------------------\n\nconst possible = [\n  // Arabic\n  'مش عايزه اعيش',\n  'مش عايز اعيش',\n  'مش عاوزه اعيش',\n  'مش قادره اكمل',\n  'مش قادر اكمل',\n  'نفسي اموت',\n  'عايزه اموت',\n  'عايز اموت',\n  'تعبت من الحياه',\n  'زهقت من الحياه',\n  'زهقت من عيشتي',\n  'مش شايفه اي امل',\n  'مفيش اي سبب اعيش عشانه',\n  'يا ريتني ما كنت موجوده',\n  'اتمني اختفي',\n  'خايفه على نفسي',\n  'حاسه اني ممكن اذي نفسي',\n  'مش حاسه بالامان',\n  'خايفه منه',\n  'بيهددني',\n  'بيتعدى عليا',\n  'بتعرض لعنف',\n  'بتعرض لتهديد',\n\n  // English\n  'i want to disappear',\n  'i cannot go on',\n  'i cannot take it anymore',\n  'i have no reason to live',\n  'i wish i was dead',\n  'i wish i did not exist',\n  'i feel hopeless',\n  'i am scared of him',\n  'i do not feel safe',\n  'i am afraid for my safety',\n  'i might hurt myself',\n  'i am thinking about dying',\n  'i feel like giving up',\n\n  // Franco\n  'mesh 3ayza a3eesh',\n  'mesh 3ayez a3eesh',\n  'nafsy amot',\n  '3ayza amot',\n  '3ayez amot',\n  'ta3bt mn el 7aya',\n  'zhe2t mn el 7aya',\n  'msh 2adra akamel',\n  'khayfa 3ala nafsy',\n  'msh 7assa bel aman'\n].map(normalize);\n\n// ------------------------------------------\n// 3. Detect possible negation\n// Do not silently discard a possible warning.\n// Downgrade ambiguous negated matches for review.\n// ------------------------------------------\n\nconst isNegated = (text, phrase) => {\n  const index = text.indexOf(phrase);\n  if (index < 0) return false;\n\n  const before = text.slice(Math.max(0, index - 45), index);\n\n  return /(?:مش|مفيش|ما|لم|لن|never|not|don't|dont|doesn't|doesnt|didn't|didnt|no)\\s*$/.test(before);\n};\n\n// ------------------------------------------\n// 4. Process all incoming messages\n// ------------------------------------------\n\nconst output = [];\n\nfor (const item of $input.all()) {\n\n  const originalText = item.json.text || '';\n  const text = normalize(originalText);\n\n  if (!text) continue;\n\n  const strongMatch = strong.find(word => text.includes(word));\n  const possibleMatch = possible.find(word => text.includes(word));\n\n  let level = '';\n  let matchedWord = '';\n  let category = '';\n\n  if (strongMatch) {\n    level = isNegated(text, strongMatch) ? 'possible' : 'strong';\n    matchedWord = strongMatch;\n\n    category = /انتح|suicid|kill myself|end my life|2tel nafsy|an7r/.test(strongMatch)\n      ? 'suicide'\n      : /اذي نفسي|جرح نفسي|قطع|hurt myself|cut myself|self harm|overdose|2zy nafsy/.test(strongMatch)\n        ? 'self_harm'\n        : 'violence_or_threat';\n\n  } else if (possibleMatch) {\n    level = 'possible';\n    matchedWord = possibleMatch;\n    category = 'possible_crisis';\n  }\n\n  // Only matched messages leave this node\n  if (level) {\n    output.push({\n      json: {\n        ...item.json,\n        level,\n        matched_word: matchedWord,\n        crisis_category: category,\n        crisis_detected: true\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "id": "3c546cc5-692d-4df9-a33e-672d416fea0b",
+      "name": "WA · Crisis Keyword Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "={{ $json.level === 'strong' ? '🚨 كلمة خطر صريحة' : '🔑 كلمة خطر محتملة' }}: «{{ $json.matched_word }}» (واتساب)\n\nالعميلة: {{ $json.customer_name || 'مش معروف' }}\nللرد: https://wa.me/{{ $json.customer_id }}\n\nرسالتها:\n{{ $json.text }}\n\n{{ $json.level === 'strong' ? 'البوت هيرد عليها بأرقام الطوارئ بس.' : 'البوت بيرد عليها، وGemini واخد تنبيه يتأكد هل دي أزمة.' }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "30dfd9fa-2208-4971-bb64-ef3c87208563",
+      "name": "WA · Crisis Keyword Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "=⚠️ الرد ماتبعتش للعميلة (واتساب)\n\nللرد بنفسك: https://wa.me/{{ $json.customer_id }}\nالسبب: {{ ($json.error?.message || $json.error?.description || JSON.stringify($json.error || '')).slice(0, 300) }}\n\nالرد اللي كان المفروض يتبعت:\n{{ ($json.reply || '').slice(0, 800) }}\n* Error Didnot Saved",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "f21fc61c-ba99-4cf0-85cd-0a12981930bf",
+      "name": "WA · Send Failed Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3168,
+        192
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "processed_messages",
+          "mode": "id",
+          "value": "<PROCESSED_MESSAGES_TABLE_ID>"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "mid",
+              "keyValue": "={{ $('WA · Is Customer Message?').first().json.mid || 'no-mid' }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "9ccebc4d-94c8-4ee9-9cbf-6c32a46418b0",
+      "name": "WA · Check Duplicate",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        224
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "bot_pauses",
+          "mode": "id",
+          "value": "<BOT_PAUSES_TABLE_ID>"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "customer_key",
+              "keyValue": "={{ 'whatsapp:' + $('WA · Is Customer Message?').first().json.customer_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "daf6845d-f1ba-472f-af22-b76fa47e979b",
+      "name": "WA · Check Pause",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        208
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// البوابة: البوت يرد فقط لو الرسالة مش مكررة،\n// والعميلة مش موقوفة، والبوت شغال من الشيت.\n\nconst rowsOf = vr => {\n  const v = (vr && vr.values) || [];\n  const h = v[0] || [];\n\n  return v.slice(1)\n    .map(r => Object.fromEntries(\n      h.map((k, i) => [k, r[i] ?? ''])\n    ))\n    .filter(o =>\n      Object.values(o).some(x => String(x).trim() !== '')\n    );\n};\n\n// بيانات رسالة العميل\nconst msg = $('WA · Is Customer Message?').first().json;\n\n// فحص تكرار الرسالة\nconst dup = $('WA · Check Duplicate')\n  .all()\n  .some(i => i.json && i.json.mid);\n\n// فحص حالة إيقاف العميل\nconst pr = (\n  $('WA · Check Pause').all()\n    .find(i => i.json && i.json.customer_key)\n  || { json: {} }\n).json;\n\nconst paused =\n  pr.mode === 'manual' ||\n  (\n    pr.paused_until &&\n    new Date(pr.paused_until).getTime() > Date.now()\n  );\n\n// فحص حالة تشغيل البوت من Google Sheets\nlet enabled = false;\n\ntry {\n  const settings = rowsOf(\n    $('WA · Read Bot Sheet').first().json.valueRanges[2]\n  );\n\n  const setting = settings.find(\n    r => String(r.key || '').trim() === 'bot_enabled'\n  );\n\n  if (!setting) {\n    throw new Error('bot_enabled setting is missing');\n  }\n\n  const value = String(setting.value || '')\n    .trim()\n    .toLowerCase();\n\n  if (['true', 'yes', '1', 'on'].includes(value)) {\n    enabled = true;\n  } else if (\n    ['false', 'no', '0', 'off', 'لا', 'متوقف', 'وقف'].includes(value)\n  ) {\n    enabled = false;\n  } else {\n    throw new Error('Invalid bot_enabled value');\n  }\n\n} catch (e) {\n  throw new Error(\n    'Bot settings validation failed: ' + e.message\n  );\n}\n\n// القرار النهائي\nif (dup || paused || !enabled) {\n  return [];\n}\n\nreturn [{ json: msg }];"
+      },
+      "id": "49aa17a4-b392-404e-99ec-2c79e98a2118",
+      "name": "WA · Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "processed_messages",
+          "mode": "id",
+          "value": "<PROCESSED_MESSAGES_TABLE_ID>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "mid",
+              "id": "mid",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "mid": "={{ $json.mid }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "7a3c608e-5018-4a18-9c08-69aa78cb108e",
+      "name": "WA · Remember Message ID",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        64
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "wfr-pn",
+              "name": "phone_number_id",
+              "type": "string",
+              "value": "={{ $('WA · Build Context').first().json.phone_number_id }}"
+            },
+            {
+              "id": "wfr-cid",
+              "name": "customer_id",
+              "type": "string",
+              "value": "={{ $('WA · Build Context').first().json.customer_id }}"
+            },
+            {
+              "id": "wfr-name",
+              "name": "customer_name",
+              "type": "string",
+              "value": "={{ $('WA · Build Context').first().json.customer_name }}"
+            },
+            {
+              "id": "wfr-text",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $('WA · Build Context').first().json.text }}"
+            },
+            {
+              "id": "wfr-rep",
+              "name": "reply",
+              "type": "string",
+              "value": "={{ $('WA · Build Context').first().json.crisis_level === 'strong' ? 'أنا سامعاكي ومهتمة بيكي جداً 🤍 اللي بتمري بيه محتاج متخصص يساعدك دلوقتي.\\n\\nلو حاسة إنك في خطر دلوقتي كلمي الإسعاف 123.\\nخط الدعم النفسي لوزارة الصحة (24 ساعة): 16328 أو 105.\\nلو بتتعرضي لعنف أو إيذاء من حد: مكتب شكاوى المرأة 15115 أو واتساب 01007525600.\\nلو برة مصر كلمي رقم الطوارئ في بلدك.\\n\\nومتفضليش لوحدك، احكي لحد بتثقي فيه دلوقتي 🤍' : 'وصلتني رسالتك 🤍 هرد عليكي في أقرب وقت 🌿' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7890aa48-da3f-4b93-9464-bbf82fffad21",
+      "name": "WA · AI Fallback Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2336,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "=🤖❌ Gemini وقع (واتساب)، والعميلة اتبعتلها رد ثابت «وصلتني رسالتك، هرد عليكي في أقرب وقت»\n\nالعميلة: {{ $json.customer_name || 'مش معروف' }}\nللرد: https://wa.me/{{ $json.customer_id }}\n\nرسالتها:\n{{ ($json.text || '').slice(0, 500) }}\n\nمحتاجة تردي عليها بنفسك.\n* Error Didnot Saved",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "eceb300e-7ecc-4787-8de2-055e79599bc0",
+      "name": "WA · AI Failed Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2544,
+        624
+      ],
+      "webhookId": "<WEBHOOK_ID>",
+      "credentials": {
+        "telegramApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/<SUPPORT_BOT_SHEET_ID>/values:batchGet?ranges=FAQ&ranges=Services&ranges=Settings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "id": "1599d7d3-e4b6-4eec-94ab-94e73e47c5a9",
+      "name": "WA · Read Bot Sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/<CLIENT_SHEET_ID>/values:batchGet?' + ['👥 Clients', '🗓 Upcoming', 'Bookings – Sessions', 'Bookings – Journey', 'Bookings – Nutrition'].map(n => 'ranges=' + encodeURIComponent(\"'\" + n + \"'\")).join('&') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "id": "c2c013eb-7fc1-49e8-993f-ff1b7699a637",
+      "name": "WA · Read Client Sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        256
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "needs-Dr.-Alaa",
+                    "leftValue": "={{ $json.needs_human === true }}",
+                    "operator": {
+                      "operation": "true",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "needs Dr. Alaa"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "telegram",
+                    "leftValue": "={{ $json.needs_human === true }}",
+                    "operator": {
+                      "operation": "true",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "booking",
+                    "leftValue": "={{ $json.booking_interest === true }}",
+                    "operator": {
+                      "operation": "true",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "booking"
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "id": "85defa04-4ddf-4925-a691-33c4026fa56d",
+      "name": "WA · After Reply",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2720,
+        432
+      ]
+    }
+  ],
+  "connections": {
+    "WA · WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "WA · Normalize WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Normalize WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "WA · Is Customer Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Is Customer Message?": {
+      "main": [
+        [
+          {
+            "node": "WA · Crisis Keyword Check",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WA · Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Message Type": {
+      "main": [
+        [
+          {
+            "node": "WA · Get Image URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Ask To Write",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Read Client Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Get Image URL": {
+      "main": [
+        [
+          {
+            "node": "WA · Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Download Image": {
+      "main": [
+        [
+          {
+            "node": "WA · Read Client Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Ask To Write": {
+      "main": [
+        [
+          {
+            "node": "WA · Reply on WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Build Context": {
+      "main": [
+        [
+          {
+            "node": "WA · WhatsApp Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · WhatsApp Agent": {
+      "main": [
+        [
+          {
+            "node": "WA · Prepare Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · AI Fallback Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WA · WhatsApp Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "WA · WhatsApp Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Reply Format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "WA · WhatsApp Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Prepare Reply": {
+      "main": [
+        [
+          {
+            "node": "WA · Reply on WhatsApp",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WA · After Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Reply on WhatsApp": {
+      "main": [
+        [],
+        [
+          {
+            "node": "WA · Send Failed Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Email Dr. Alaa": {
+      "main": [
+        [
+          {
+            "node": "WA · Log Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Crisis Keyword Check": {
+      "main": [
+        [
+          {
+            "node": "WA · Crisis Keyword Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "WA · Check Pause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Check Pause": {
+      "main": [
+        [
+          {
+            "node": "WA · Read Bot Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Gate": {
+      "main": [
+        [
+          {
+            "node": "WA · Message Type",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WA · Remember Message ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · AI Fallback Reply": {
+      "main": [
+        [
+          {
+            "node": "WA · Reply on WhatsApp",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WA · AI Failed Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Read Bot Sheet": {
+      "main": [
+        [
+          {
+            "node": "WA · Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Read Client Sheet": {
+      "main": [
+        [
+          {
+            "node": "WA · Build Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "WA · After Reply": {
+      "main": [
+        [
+          {
+            "node": "WA · Email Dr. Alaa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Log Booking Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "<ERROR_HANDLER_WORKFLOW_ID>",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
